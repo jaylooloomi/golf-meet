@@ -1,3 +1,4 @@
+import club
 from fastapi import FastAPI, Request, Response, HTTPException
 from psycopg import connect, errors
 from psycopg.rows import dict_row
@@ -66,6 +67,8 @@ def init():
                     "insert into players values(%s,%s,%s,%s,%s,true)", (n, i, a, b, y)
                 )
 
+        club.migrate(c, user)
+
 
 def identity(c, r):
     c.execute(
@@ -86,25 +89,33 @@ def state(request: Request, response: Response):
         n = me["name"]
         return dict(
             **me,
+            **club.state(c, n, admin),
+            options=c.execute(
+                """select f.*,o.course,o.day,o.tee,o.holes from options f join orders o on o.id=f.booking where o.status in ('invited','quoted','declined') and (%s or f.candidate=%s or (o.owner=%s and reply='yes'))""",
+                (admin, n, n),
+            ).fetchall(),
+            busy=c.execute(
+                "select player,day from orders where status in ('paid','hold','done','settled','issue') and day>=current_date and player in(select name from players where visible and approved)"
+            ).fetchall(),
             reviews=c.execute("select * from reviews order by booking desc").fetchall(),
             blocked=[
                 b["target"]
                 for b in c.execute("select target from blocks where actor=%s", (n,))
             ],
             players=c.execute(
-                "select * from players where approved or %s or name=%s order by pic,name",
+                "select * from players where (approved and visible) or %s or name=%s order by pic,name",
                 (admin, n),
             ).fetchall(),
             off=c.execute("select * from offdays where day>=current_date").fetchall(),
             orders=c.execute(
-                "select id,area,day,course,tee,holes,preference,player,status,fee,extra,deadline,paid,reason,customer_done,player_done,case when %s or owner=%s then owner else null end as owner from orders where %s or owner=%s or player=%s order by id desc",
+                "select id,rate,broker,created,area,day,course,tee,holes,preference,player,status,fee,extra,deadline,paid,reason,customer_done,player_done,case when %s or owner=%s then owner else null end as owner from orders where %s or owner=%s or player=%s order by id desc",
                 (admin, n, admin, n, n),
             ).fetchall(),
             events=(
                 c.execute("select * from events order by id desc limit 50").fetchall()
                 if admin
                 else []
-            )
+            ),
         )
 
 
@@ -139,6 +150,18 @@ def update(action: str, d: dict, request: Request, response: Response):
         m = identity(c, request)
         n, role = m["name"], m["role"]
         admin = role == "admin"
+        if action == "social":
+            provider = val("provider")
+            check(provider in ("LINE", "Google"))
+            n = "Demo-" + provider
+            if not c.execute("select 1 from members where name=%s", (n,)).fetchone():
+                user(c, n, secrets.token_urlsafe(32), "member")
+            token = secrets.token_urlsafe(40)
+            c.execute(
+                "insert into sessions values(%s,%s,now()+interval '1 hour')", (token, n)
+            )
+            response.set_cookie("sid", token, httponly=True, samesite="strict")
+            return True
         if action in ("login", "register", "logout"):
             c.execute(
                 "delete from sessions where token=%s or expires<=now()",
@@ -149,6 +172,7 @@ def update(action: str, d: dict, request: Request, response: Response):
                 return True
             n, p = val("name"), val("password")
             check(len(n) <= 28 and len(p) >= 8, "帳號最多 28 字，密碼至少 8 字")
+            club.throttle("login:" + n, 120)
             if action == "register":
                 user(c, n, p, "member")
             u = c.execute("select * from members where name=%s", (n,)).fetchone()
@@ -156,6 +180,10 @@ def update(action: str, d: dict, request: Request, response: Response):
                 u and secrets.compare_digest(u["hash"], digest(p, u["salt"])),
                 "帳號或密碼錯誤",
             )
+            if u["mfa"]:
+                if not d.get("code"):
+                    return {"code": club.otp(n, "login")}
+                club.verify(n, "login", val("code"))
             token = secrets.token_urlsafe(40)
             c.execute(
                 "insert into sessions values(%s,%s,now()+interval '8 hours')",
@@ -165,6 +193,9 @@ def update(action: str, d: dict, request: Request, response: Response):
             return True
         check(n, "請先登入")
         a = action
+        result = club.action(c, n, role, a, d, val, num)
+        if result is not None:
+            return result
         if a == "block":
             target = val("target")
             check(
@@ -180,6 +211,12 @@ def update(action: str, d: dict, request: Request, response: Response):
                 c.execute("insert into blocks values(%s,%s)", (n, target))
         elif a == "apply":
             check(role == "member")
+            check(val("area") in ("桃園", "台北", "新北"))
+            check(d.get("consent") == "on", "請確認成年、經歷與公開授權")
+            c.execute(
+                "insert into consent values(%s,true,true,true) on conflict do nothing",
+                (n,),
+            )
             check(
                 c.execute(
                     "insert into players(name,pic,area,bio,years) values(%s,-1,%s,%s,%s) on conflict do nothing returning name",
@@ -257,7 +294,7 @@ def update(action: str, d: dict, request: Request, response: Response):
                 check(
                     p != o["owner"]
                     and c.execute(
-                        "select 1 from players where name=%s and approved and area=%s for update",
+                        "select 1 from players where name=%s and approved and visible and area=%s for update",
                         (p, o["area"]),
                     ).fetchone(),
                     "球友或地區不符",
@@ -270,7 +307,65 @@ def update(action: str, d: dict, request: Request, response: Response):
                     "球友當日無法預約",
                 )
 
-            if a == "review":
+            if a == "alternative":
+                check(
+                    admin
+                    and s in ("invited", "quoted")
+                    and val("player") != o["player"]
+                )
+                check(
+                    c.execute(
+                        "select count(*) as n from options where booking=%s", (i,)
+                    ).fetchone()["n"]
+                    < 2,
+                    "最多三位候選",
+                )
+                available(val("player"))
+                check(
+                    c.execute(
+                        "insert into options values(%s,%s,%s,%s,%s,'pending') on conflict do nothing returning candidate",
+                        (
+                            i,
+                            val("player"),
+                            num("fee", 100, 100000),
+                            o["extra"],
+                            o["rate"],
+                        ),
+                    ).fetchone()
+                )
+                c.execute(
+                    "insert into inbox(recipient,body) values(%s,%s)",
+                    (val("player"), f"#{i} · 新的候選邀請"),
+                )
+            elif a == "reply":
+                check(
+                    s in ("invited", "quoted", "declined")
+                    and val("reply") in ("yes", "no")
+                )
+                check(
+                    c.execute(
+                        "update options set reply=%s where candidate=%s and booking=%s and reply='pending' returning booking",
+                        (val("reply"), n, i),
+                    ).fetchone()
+                )
+                c.execute(
+                    "insert into inbox(recipient,body) values(%s,%s)",
+                    (o["owner"], f"#{i} · 推薦名單更新"),
+                )
+            elif a == "choose":
+                check(owner and s in ("invited", "quoted", "declined"))
+                f = c.execute(
+                    "select * from options where booking=%s and candidate=%s and reply='yes'",
+                    (i, val("player")),
+                ).fetchone()
+                check(f)
+                available(f["candidate"])
+                c.execute(
+                    "update orders set player=%s,fee=%s,status='hold',deadline=now()+interval '15 minutes' where id=%s",
+                    (f["candidate"], f["fee"], i),
+                )
+                c.execute("delete from options where booking=%s", (i,))
+            elif a == "review":
                 check(owner and s == "settled")
                 check(
                     c.execute(
@@ -288,12 +383,15 @@ def update(action: str, d: dict, request: Request, response: Response):
             elif a == "invite":
                 check(admin and s in ("new", "expired", "declined"))
                 available(val("player"))
+                c.execute("delete from options where booking=%s", (i,))
                 c.execute(
-                    "update orders set player=%s,status='invited',fee=%s,extra=%s where id=%s",
+                    "update orders set player=%s,status='invited',fee=%s,extra=%s,rate=%s,broker=%s where id=%s",
                     (
                         val("player"),
                         num("fee", 100, 100000),
                         num("extra", 0, 100000),
+                        num("rate", 0, 50) if "rate" in d else 20,
+                        n,
                         i,
                     ),
                 )
@@ -310,6 +408,7 @@ def update(action: str, d: dict, request: Request, response: Response):
             elif a == "hold":
                 check(owner and s == "quoted")
                 available(o["player"])
+                c.execute("delete from options where booking=%s", (i,))
                 c.execute(
                     "update orders set status='hold',deadline=now()+interval '15 minutes' where id=%s",
                     (i,),
@@ -318,7 +417,7 @@ def update(action: str, d: dict, request: Request, response: Response):
                 check(owner and s == "hold")
                 check(
                     c.execute(
-                        "update orders set status='paid',paid=fee+round(fee*0.2) where id=%s and deadline>now() returning id",
+                        "update orders set status='paid',paid=fee+round(fee*rate/100.0) where id=%s and deadline>now() returning id",
                         (i,),
                     ).fetchone()
                 )
@@ -357,3 +456,6 @@ def update(action: str, d: dict, request: Request, response: Response):
             (n, a, str(d.get("id", d.get("player", "")))[:50]),
         )
     return True
+
+
+club.routes(app, db, identity)

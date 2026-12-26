@@ -1,10 +1,14 @@
+import os
 from playwright.sync_api import sync_playwright
 from uuid import uuid4
 from datetime import date, timedelta
 
 course = "測試球場" + uuid4().hex[:8]
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
+    b = p.chromium.launch(
+        executable_path=os.environ.get("BROWSER_PATH", "/usr/bin/chromium"),
+        args=["--no-sandbox"],
+    )
 
     def login(n):
         t = b.new_page()

@@ -1,0 +1,33 @@
+name: Local sandbox checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          pip install playwright requests
+          python -m playwright install --with-deps webkit
+          docker compose build
+          docker compose up --wait -d
+          curl -fsS --retry 15 --retry-all-errors --retry-delay 2 http://127.0.0.1:8080/ >/dev/null
+      - run: |
+          export BROWSER_PATH="$(which google-chrome)"
+          python tests/features.py
+          python tests/dashboard.py
+          python tests/integrations.py
+          python tests/devices.py
+          python tests/loop.py
+          python tests/browser.py
+          python tests/trial.py 3
+          sh tests/restore.sh
+      - if: always()
+        run: docker compose down

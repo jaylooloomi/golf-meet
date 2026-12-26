@@ -10,11 +10,15 @@ services:
       retries: 30
   api:
     build: api
-    environment:
+    image: pairing-api:local
+    restart: unless-stopped
+    environment: &pg
       PGPASSWORD: ${DB_PASSWORD:-sandbox}
       PGHOST: db
       PGUSER: postgres
     depends_on:
+      redis:
+        condition: service_started
       db:
         condition: service_healthy
     healthcheck:
@@ -23,9 +27,58 @@ services:
       retries: 20
   web:
     build: web
-    ports: ["127.0.0.1:8080:3000"]
+
     depends_on:
       api:
         condition: service_healthy
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  worker:
+    image: pairing-api:local
+    pull_policy: never
+    restart: unless-stopped
+    environment: *pg
+    command: python worker.py
+    depends_on:
+      api:
+        condition: service_healthy
+  gateway:
+    environment: {NO_PROXY: "api,web,localhost,127.0.0.1", no_proxy: "api,web,localhost,127.0.0.1"}
+    image: caddy:2-alpine
+    restart: unless-stopped
+    volumes: ["./ops/Caddyfile:/etc/caddy/Caddyfile:ro"]
+    ports: ["127.0.0.1:${PORT:-8080}:8080"]
+    depends_on: [web]
+  backups:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment: *pg
+    volumes: [snapshots:/snapshots]
+    depends_on:
+      api:
+        condition: service_healthy
+    entrypoint: ["/bin/sh","-ec"]
+    command:
+      - |
+        while true; do
+          pg_dump -Fc -f /snapshots/pending
+          mv /snapshots/pending /snapshots/club-$$(date +%u).dump
+          sleep 86400
+        done
+  prometheus:
+    environment: {NO_PROXY: "api,localhost,127.0.0.1"}
+    profiles: [monitor]
+    image: prom/prometheus:v3.2.1
+    volumes: ["./ops/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+  grafana:
+    profiles: [monitor]
+    image: grafana/grafana:11.6.0
+    volumes: ["./ops/source.yaml:/etc/grafana/provisioning/datasources/club.yaml:ro"]
+    ports: ["127.0.0.1:3300:3000"]
+    environment:
+      NO_PROXY: "prometheus,localhost,127.0.0.1"
+      GF_SECURITY_ADMIN_PASSWORD: ${DASH_PASSWORD:-LocalDemoOnly}
 volumes:
   data:
+  snapshots:

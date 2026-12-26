@@ -544,3 +544,161 @@ aside {
     display: none;
   }
 }
+.tools,
+.chart {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin: 14px 0 24px;
+  flex-wrap: wrap;
+}
+.tools input,
+.tools select,
+.tools button {
+  border-radius: 24px;
+  border: 1px solid #9faea5;
+  padding: 10px 16px;
+  background: transparent;
+  font-size: 14px;
+  min-width: 0;
+}
+.tools input {
+  flex: 1;
+  max-width: 360px;
+}
+.chart {
+  align-items: end;
+  justify-content: space-between;
+  gap: 3px;
+  font-size: 13px;
+}
+.vip {
+  background:
+    radial-gradient(circle at 90% -30%, #ad8849, transparent 50%), #10251f;
+  color: #f6d79d;
+  padding: 24px;
+  margin: 20px 0;
+  border-radius: 18px;
+}
+details {
+  padding: 14px 0;
+  border-bottom: 1px solid #859c8944;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+details button {
+  padding: 10px 0;
+}
+dialog[open] {
+  animation: enter 0.22s ease-out;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.card img {
+  transition: transform 0.28s;
+}
+.card:hover img {
+  transform: translateY(-4px);
+}
+.heart:active {
+  transform: scale(0.85);
+}
+body.night,
+.night dialog,
+.night .search,
+.night .mixer,
+.night input,
+.night select,
+.night textarea {
+  background: #112920;
+  color: #fffaf0;
+}
+.night strong,
+.night .search label,
+.night .search svg,
+.night .card,
+.night .filter select,
+.night .search input,
+.night .search select {
+  color: #f5ebce;
+}
+.night .heart {
+  color: #122;
+}
+.night .solid,
+.night .active {
+  background: #ead3a2;
+  color: #143227;
+}
+@media (max-width: 1110px) {
+  nav {
+    display: none;
+  }
+  .menu {
+    display: flex;
+  }
+  .sound {
+    margin-left: auto;
+  }
+  .login {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.hero {
+  position: relative;
+}
+.scene {
+  position: absolute;
+  display: flex;
+  right: 6.5%;
+  bottom: 72px;
+  background: #0c211dc7;
+  border-radius: 24px;
+  padding: 4px;
+  gap: 2px;
+}
+.scene button {
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  color: white;
+}
+.scene [aria-pressed="true"] {
+  background: #faf9f4;
+  color: #123c31;
+}
+.hero.time1 {
+  background-image:
+    linear-gradient(90deg, #031d17b0, transparent 70%), url("/scene0.webp");
+}
+.hero.time2 {
+  background-image:
+    linear-gradient(90deg, #031d17b0, transparent 70%), url("/scene1.webp");
+}
+@media (max-width: 750px) {
+  .hero.time0 {
+    background-image:
+      linear-gradient(90deg, #051f18ab, transparent 67%), url("/compact.webp");
+  }
+  .scene {
+    top: -175px;
+    bottom: auto;
+    right: 0;
+  }
+  .scene button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+}

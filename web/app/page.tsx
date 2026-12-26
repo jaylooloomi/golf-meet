@@ -1,4 +1,5 @@
 "use client";
+import { Alternatives, Suggestions, Member, Dashboard, Round } from "./Club";
 import Sound from "./Sound";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -47,11 +48,18 @@ export default function Home() {
   const dialog = useRef<HTMLDialogElement>(null),
     next = useRef(""),
     lock = useRef(false);
+  const [code, C] = useState(""),
+    [q, Q] = useState(""),
+    [years, Y] = useState(0);
+  const [scene, Scene] = useState(0);
+  const touch = useRef(0);
   const admin = s.role === "admin";
   const load = async () => {
     let r = await fetch("/api/state", { cache: "no-store" });
     if (!r.ok) throw Error("連線失敗");
-    S(await r.json());
+    const data = await r.json();
+    S(data);
+    if (data.name) V(data.favorites);
   };
   useEffect(() => {
     load().catch(() => E("連線失敗，請重新整理"));
@@ -59,10 +67,28 @@ export default function Home() {
     return () => clearInterval(t);
   }, []);
   useEffect(() => {
-    V(JSON.parse(localStorage.getItem("fav:" + s.name) || "[]"));
+    if (!s.name) V(JSON.parse(localStorage.getItem("fav:" + s.name) || "[]"));
+  }, [s.name]);
+  useEffect(() => {
+    if ("serviceWorker" in navigator)
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    document.body.classList.toggle("night", localStorage.dark === "true");
+  }, []);
+  useEffect(() => {
+    if (!s.name) return;
+    const ws = new WebSocket(
+      (location.protocol === "https:" ? "wss://" : "ws://") +
+        location.host +
+        "/live",
+    );
+    ws.onmessage = (e) => {
+      if (e.data === "refresh") load().catch(() => {});
+    };
+    return () => ws.close();
   }, [s.name]);
   function open(p: string) {
     E("");
+    C("");
     P(p);
     if (p) {
       dialog.current?.showModal();
@@ -85,8 +111,13 @@ export default function Home() {
         body: JSON.stringify(d),
       });
       if (!r.ok) throw Error((await r.json()).detail || "操作失敗");
+      const json = await r.json();
+      if (json.code) {
+        C(json.code);
+        return;
+      }
       await load();
-      open(to);
+      if (!["favorite", "chat"].includes(a)) open(to);
     } catch (e: any) {
       E(e.message);
     } finally {
@@ -147,6 +178,7 @@ export default function Home() {
       <a href="#players" onClick={() => open("")}>
         探索球友
       </a>
+      <button onClick={() => open("球場動態")}>球場動態</button>
       <button onClick={() => open("媒合方式")}>媒合方式</button>
       <button onClick={() => open("費用說明")}>費用說明</button>
       <button onClick={() => auth("成為陪打球友")}>成為陪打球友</button>
@@ -155,12 +187,32 @@ export default function Home() {
   const players = s.players.filter(
     (p: any) =>
       p.approved &&
+      p.visible &&
+      p.years >= years &&
+      [p.name, p.language, p.course, p.bio]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.toLowerCase()) &&
+      (!day ||
+        ![...s.off, ...s.busy].some(
+          (x: any) => x.player === p.name && x.day === day,
+        )) &&
       (!region || region === p.area) &&
       (style === "全部" ||
         (style === "我的收藏" ? fav.includes(p.name) : p.bio.includes(style))),
   );
   const portrait = (p: any) => (
-    <img src={p.pic < 0 ? "/hero.webp" : "/p" + p.pic + ".webp"} alt={p.name} />
+    <img
+      loading="lazy"
+      src={
+        p.photo
+          ? "/api/media/" + p.photo
+          : p.pic < 0
+            ? "/hero.webp"
+            : "/p" + p.pic + ".webp"
+      }
+      alt={p.name}
+    />
   );
   return (
     <>
@@ -202,9 +254,20 @@ export default function Home() {
         </div>
       </header>
       <main>
-        <section className="hero">
+        <section className={"hero time" + scene}>
           <div className="wrap">
             <div className="eyebrow">GOLF PAIRING CLUB</div>
+            <div className="scene">
+              {["晨光", "午後", "黃昏"].map((x, i) => (
+                <button
+                  key={i}
+                  aria-pressed={scene === i}
+                  onClick={() => Scene(i)}
+                >
+                  {x}
+                </button>
+              ))}
+            </div>
             <h1>
               找個合拍的人，
               <br />
@@ -263,6 +326,34 @@ export default function Home() {
                 </button>
               ))}
             </div>
+            <div className="tools">
+              <input
+                aria-label="搜尋球友"
+                placeholder="搜尋球友、語言或球場"
+                value={q}
+                onChange={(e) => Q(e.target.value)}
+              />
+              {s.account && s.account.tier !== "Member" && (
+                <select
+                  aria-label="最低球齡"
+                  value={years}
+                  onChange={(e) => Y(+e.target.value)}
+                >
+                  <option value={0}>不限球齡</option>
+                  <option value={5}>5 年以上</option>
+                  <option value={10}>10 年以上</option>
+                </select>
+              )}
+              <button
+                onClick={() => {
+                  localStorage.dark = String(
+                    document.body.classList.toggle("night"),
+                  );
+                }}
+              >
+                深淺色
+              </button>
+            </div>
             <div className="grid">
               {players.map((p: any) => (
                 <article key={p.name}>
@@ -288,6 +379,11 @@ export default function Home() {
                         ? fav.filter((x) => x !== p.name)
                         : [...fav, p.name];
                       V(f);
+                      if (s.name)
+                        run("favorite", {
+                          player: p.name,
+                          on: f.includes(p.name),
+                        });
                       localStorage.setItem("fav:" + s.name, JSON.stringify(f));
                     }}
                   >
@@ -317,6 +413,25 @@ export default function Home() {
             <X />
           </button>
         </div>
+        {panel === "會員中心" && s.account && (
+          <Member {...{ s, run, form, code }} />
+        )}
+        {panel === "營運中心" && admin && <Dashboard {...{ s, run }} />}
+        {panel === "球場動態" &&
+          s.posts?.map((x: any) => (
+            <section key={x.id}>
+              {portrait({ ...x, name: x.author })}
+              <b>{x.author}</b> · {new Date(x.created).toLocaleDateString()}
+              <p>{x.body}</p>
+              {(admin || x.author === s.name) && (
+                <button
+                  onClick={() => run("deletepost", { id: x.id }, "球場動態")}
+                >
+                  移除動態
+                </button>
+              )}
+            </section>
+          ))}
         {panel === "選單" && <div className="stack">{links}</div>}
         {panel === "媒合方式" && (
           <p>
@@ -336,9 +451,38 @@ export default function Home() {
         )}
         {panel === "球友介紹" && who && (
           <>
-            {portrait(who)}
+            <div
+              onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+              onTouchEnd={(e) => {
+                const delta = touch.current - e.changedTouches[0].clientX;
+                if (Math.abs(delta) > 45 && players.length)
+                  W(
+                    players[
+                      (players.findIndex((p: any) => p.name === who.name) +
+                        (delta > 0 ? 1 : -1) +
+                        players.length) %
+                        players.length
+                    ],
+                  );
+              }}
+            >
+              {portrait(who)}
+            </div>
             <h2>{who.name}</h2>
+            {who.course} · {who.language}
+            <br />
             {who.area} · 球齡 {who.years} 年 · 示意資料<p>{who.bio}</p>
+            {s.name && (
+              <details>
+                <summary>檢舉檔案</summary>
+                <form
+                  onSubmit={form("report", "我的預約", { target: who.name })}
+                >
+                  <input name="reason" required placeholder="檢舉原因" />
+                  <button>提交檢舉</button>
+                </form>
+              </details>
+            )}
             <p>
               不開放日期：
               {s.off
@@ -380,6 +524,12 @@ export default function Home() {
               placeholder="密碼至少 8 字"
               required
             />
+            {code && (
+              <>
+                沙盒登入碼 {code}
+                <input name="code" required placeholder="驗證碼" />
+              </>
+            )}
             {panel === "註冊" && (
               <label>
                 <input type="checkbox" required />{" "}
@@ -387,6 +537,21 @@ export default function Home() {
               </label>
             )}
             <button className="solid">{panel}</button>
+            {panel === "登入" && (
+              <div className="tools">
+                {["LINE", "Google"].map((provider) => (
+                  <button
+                    key={provider}
+                    type="button"
+                    onClick={() =>
+                      run("social", { provider }, next.current || "我的預約")
+                    }
+                  >
+                    {provider} 模擬登入
+                  </button>
+                ))}
+              </div>
+            )}
             <button
               type="button"
               onClick={() => open(panel === "登入" ? "註冊" : "登入")}
@@ -412,7 +577,9 @@ export default function Home() {
               required
               name="preference"
               defaultValue={
-                (who ? who.name + " · " : "") + "新手友善 · 同行 2 人"
+                (who ? who.name + " · " : "") +
+                (s.account?.tier === "Black" ? "私人球局 · " : "") +
+                "新手友善 · 同行 2 人"
               }
               aria-label="偏好與人數"
             />
@@ -439,7 +606,8 @@ export default function Home() {
                 placeholder="打球經驗與偏好，審核通過後公開"
               />
               <label>
-                <input type="checkbox" required /> 同意公開帳號名稱與以上資料
+                <input type="checkbox" name="consent" required />{" "}
+                我已成年，確認高爾夫經歷屬實，同意公開以上資料
               </label>
               <button className="solid">送出申請</button>
             </form>
@@ -451,6 +619,33 @@ export default function Home() {
               {admin ? "仲介管理" : s.role === "player" ? "陪打球友" : "會員"}
               <button onClick={() => run("logout", {}, "")}>登出</button>
             </div>
+            <div className="tools">
+              <button onClick={() => open("會員中心")}>會員中心</button>
+              {admin && (
+                <button onClick={() => open("營運中心")}>營運中心</button>
+              )}
+            </div>
+            {s.options
+              .filter(
+                (x: any) => x.candidate === s.name && x.reply === "pending",
+              )
+              .map((x: any) => (
+                <section key={x.booking}>
+                  {x.day} · {x.tee} · {x.course} · {x.holes} 洞 · 實收 {x.fee}
+                  <button
+                    onClick={() =>
+                      run("reply", { id: x.booking, reply: "yes" })
+                    }
+                  >
+                    同意推薦
+                  </button>
+                  <button
+                    onClick={() => run("reply", { id: x.booking, reply: "no" })}
+                  >
+                    拒絕推薦
+                  </button>
+                </section>
+              ))}
             {s.players
               .filter((p: any) => !p.approved)
               .map((p: any) => (
@@ -524,16 +719,20 @@ export default function Home() {
                     <br />
                     {o.player && "陪打球友 " + o.player}
                   </p>
+                  <Alternatives {...{ s, o, form, run }} />
+                  <Round {...{ s, o, form }} />
                   {fee > 0 && (
                     <p>
-                      陪打 {price(fee)} ＋ 服務費 {price(Math.round(fee * 0.2))}
+                      陪打 {price(fee)} ＋ 服務費{" "}
+                      {price(Math.round((fee * o.rate) / 100))}
                       <br />
-                      合計 {price(Math.round(fee * 1.2))} · 另付陪打場費上限{" "}
-                      {price(o.extra)}，本人場費另計
+                      合計 {price(fee + Math.round((fee * o.rate) / 100))} ·
+                      另付陪打場費上限 {price(o.extra)}，本人場費另計
                     </p>
                   )}
                   {admin && ["new", "declined", "expired"].includes(t) && (
                     <form onSubmit={form("invite", "我的預約", { id })}>
+                      <Suggestions {...{ s, o }} />
                       <select name="player" required>
                         {opts(
                           s.players
@@ -541,6 +740,7 @@ export default function Home() {
                               (p: any) =>
                                 p.area === o.area &&
                                 p.approved &&
+                                p.visible &&
                                 p.name !== o.owner &&
                                 !s.off.some(
                                   (x: any) =>
@@ -550,6 +750,14 @@ export default function Home() {
                             .map((p: any) => p.name),
                         )}
                       </select>
+                      平台費率 (%)
+                      <input
+                        type="number"
+                        name="rate"
+                        defaultValue="20"
+                        min="0"
+                        max="50"
+                      />
                       陪打實收
                       <input name="fee" type="number" defaultValue="3000" />
                       陪打場費上限

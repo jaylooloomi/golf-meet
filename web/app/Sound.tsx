@@ -31,7 +31,16 @@ export default function Sound() {
     try {
       await Promise.all(
         refs.current.map(async (x, k) => {
-          x.volume = volume * (k === 5 && i !== 5 ? 0.46 : 1);
+          x.volume = 0;
+          const target = volume * (k === 5 && i !== 5 ? 0.46 : 1);
+          let step = 0;
+          const fade = setInterval(() => {
+            if (version.current !== id || step === 10) {
+              clearInterval(fade);
+              return;
+            }
+            x.volume = (target * ++step) / 10;
+          }, 35);
           if (k === i || (k === 5 && n)) await x.play();
         }),
       );

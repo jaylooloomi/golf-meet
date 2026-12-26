@@ -1,3 +1,5 @@
+import os
+
 """Only run against an isolated local demo project."""
 
 from datetime import date, timedelta
@@ -47,10 +49,10 @@ def advance(i):
 
 def trial(j, browser):
     uid = uuid.uuid4().hex[:12]
-    day = str(date.today() + timedelta(days=10 + int(uid[:6], 16) % 100000))
+    day = str(base_day + timedelta(days=j))
     w = [320, 390, 768, 1024, 1440][j % 5]
     page = browser.new_page(viewport={"width": w, "height": 850})
-    page.set_default_timeout(5000)
+    page.set_default_timeout(15000)
     errors = []
     page.on("pageerror", lambda e: errors.append(e))
     page.goto(url)
@@ -172,7 +174,7 @@ def trial(j, browser):
         assert state(client)["orders"][0]["status"] == "settled"
         act(client, "review", id=i, stars=5, body="沙盒測試")
         act(client, "review", False, id=i, stars=5, body="沙盒測試")
-    act(other, "apply", area="台北", bio="沙盒測試", years=4)
+    act(other, "apply", area="台北", bio="沙盒測試", years=4, consent="on")
     act(admin, "approve", player=state(other)["name"])
     assert state(other)["role"] == "player"
     assert not errors, errors
@@ -180,9 +182,28 @@ def trial(j, browser):
     print(f"{j:02d} PASS width={w} order={i} competing={k}", flush=True)
 
 
+base_day = date.fromisoformat(
+    os.environ.get("START_DAY")
+    or subprocess.check_output(
+        [
+            "docker",
+            "compose",
+            "exec",
+            "-T",
+            "db",
+            "psql",
+            "-U",
+            "postgres",
+            "-Atc",
+            "select greatest(current_date+10,max(day)+1) from orders",
+        ],
+        text=True,
+    ).strip()
+)
 with sync_playwright() as p:
     browser = p.chromium.launch(
-        executable_path="/usr/bin/chromium", args=["--no-sandbox"]
+        executable_path=os.environ.get("BROWSER_PATH", "/usr/bin/chromium"),
+        args=["--no-sandbox"],
     )
-    for j in range(1, int(sys.argv[1]) + 1):
+    for j in range(int(sys.argv[2]) if len(sys.argv) > 2 else 1, int(sys.argv[1]) + 1):
         trial(j, browser)

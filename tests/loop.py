@@ -1,7 +1,11 @@
+import os
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as p:
-    b = p.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
+    b = p.chromium.launch(
+        executable_path=os.environ.get("BROWSER_PATH", "/usr/bin/chromium"),
+        args=["--no-sandbox"],
+    )
     t = b.new_page(viewport={"width": 320, "height": 820})
     t.goto("http://127.0.0.1:8080")
     t.locator("article").first.wait_for()

@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-sandbox}
+    volumes: [data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","postgres"]
+      interval: 2s
+      retries: 30
+  api:
+    build: api
+    environment:
+      PGPASSWORD: ${DB_PASSWORD:-sandbox}
+      PGHOST: db
+      PGUSER: postgres
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request;urllib.request.urlopen('http://localhost:8000/api/state')"]
+      interval: 5s
+      retries: 20
+  web:
+    build: web
+    ports: ["127.0.0.1:8080:3000"]
+    depends_on:
+      api:
+        condition: service_healthy
+volumes:
+  data:

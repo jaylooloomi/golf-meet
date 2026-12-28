@@ -13,10 +13,24 @@ const $ = (s) => document.querySelector(s),
         })[a],
     );
 const mode = location.pathname.slice(1),
-  adminMode = mode === "admin",
-  locale = mode === "club-en" ? 1 : mode === "club-ja" ? 2 : 0;
-const t = (zh, en, ja) => [zh, en, ja][locale];
-document.documentElement.lang = ["zh-Hant", "en", "ja"][locale];
+  adminMode = mode === "admin";
+const languages = ["zh-Hant", "en", "ja"];
+let savedLanguage;
+try {
+  savedLanguage = localStorage.getItem("clubLang");
+} catch {}
+let locale =
+  mode === "club-en"
+    ? 1
+    : mode === "club-ja"
+      ? 2
+      : Math.max(
+          0,
+          languages.indexOf(
+            new URLSearchParams(location.search).get("lang") || savedLanguage,
+          ),
+        );
+const originals = new WeakMap();
 let s = {},
   h = {},
   me,
@@ -32,16 +46,16 @@ let s = {},
   otp = "",
   secret = "";
 const labels = {
-  home: t("我的會所", "My club", "マイクラブ"),
-  rounds: t("球局與訊息", "Rounds & chat", "予約・メッセージ"),
-  people: t("探索球友", "Explore", "ゴルファー"),
-  feed: t("動態與短片", "Feed", "フィード"),
-  games: t("揪團與包場", "Group rounds", "グループ"),
-  courses: t("球場與天氣", "Courses", "ゴルフ場"),
-  library: t("相簿與授權", "My media", "アルバム"),
-  account: t("帳號與安全", "Security", "アカウント"),
-  support: t("客服與安全", "Support", "サポート"),
-  schedule: t("排班與收益", "Schedule", "スケジュール"),
+  home: "我的會所",
+  rounds: "球局與訊息",
+  people: "探索球友",
+  feed: "動態與短片",
+  games: "揪團與包場",
+  courses: "球場與天氣",
+  library: "相簿與授權",
+  account: "帳號與安全",
+  support: "客服與安全",
+  schedule: "排班與收益",
   overview: "營運總覽",
   orders: "派單與報價",
   crm: "會員管理",
@@ -66,12 +80,14 @@ const status = {
   hold: "保留中",
   declined: "婉拒",
 };
+const copy = (value) => `<span data-copy>${esc(value)}</span>`;
+const identity = (value) => `<span translate="no">${esc(value)}</span>`;
 const tag = (v) => `<span class="tag">${esc(v)}</span>`;
 const card = (title, x) => `<section><h3>${esc(title)}</h3>${x}</section>`;
 const metric = (label, x) =>
   `<article>${esc(label)}<b class="metric">${esc(x)}</b></article>`;
-const fold = (title, x) =>
-  `<details><summary>${esc(title)}</summary>${x}</details>`;
+const fold = (title, x, heading = esc(title)) =>
+  `<details><summary><span class="fit"><span>${heading}</span></span></summary>${x}</details>`;
 const hidden = (key, val) =>
   `<input type="hidden" name="${key}" value="${esc(val)}">`;
 const field = (key, label, type = "text", value = "", req = true) =>
@@ -86,9 +102,7 @@ const form = (a, label, fields = "", props = {}) =>
     )}${fields}<button ${["erase", "disable", "remove"].includes(a) ? 'class="danger"' : ""}>${label}</button></form>`;
 const button = (a, label, props) => form(a, label, "", props);
 const list = (arr, f) =>
-  arr.length
-    ? arr.map(f).join("")
-    : `<p class="muted">${t("目前沒有紀錄", "No entries yet", "データがありません")}</p>`;
+  arr.length ? arr.map(f).join("") : `<p class="muted">${"目前沒有紀錄"}</p>`;
 const avatar = (p) =>
   p.photo
     ? "/api/media/" + encodeURIComponent(p.photo)
@@ -124,6 +138,7 @@ function notice(msg) {
   const x = $("output");
   x.hidden = false;
   x.textContent = msg;
+  translateTree(x);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => (x.hidden = true), 5500);
 }
@@ -142,97 +157,93 @@ async function api(url, data) {
   if (!r.ok) throw Error(x.detail || "暫時無法處理");
   return x;
 }
-const labelsI18n = {
-  返回首頁: ["Home", "ホーム"],
-  回會員中心: ["Member area", "会員ページ"],
-  我的會所: ["Club", "クラブ"],
-  已預約: ["Booked", "予約済み"],
-  收藏: ["Favorites", "お気に入り"],
-  未讀對話: ["Unread messages", "未読メッセージ"],
-  最近訪客: ["Recent visitors", "最近の訪問者"],
-  通知: ["Notifications", "通知"],
-  模擬外部寄件匣: ["Demo outbox", "模擬送信履歴"],
-  基本資料: ["My profile", "プロフィール"],
-  更新資料: ["Save profile", "保存"],
-  公開簡介: ["About me", "自己紹介"],
-  聯絡驗證: ["Contact verification", "連絡先確認"],
-  電子信箱: ["Email", "メール"],
-  手機: ["Phone", "携帯番号"],
-  索取測試碼: ["Send demo code", "テストコード取得"],
-  管道: ["Channel", "方法"],
-  再次輸入信箱或手機: ["Confirm contact", "連絡先を確認"],
-  一次性碼: ["One-time code", "認証コード"],
-  完成驗證: ["Verify", "確認"],
-  資料與隱私: ["Data & privacy", "プライバシー"],
-  帳號註銷: ["Close account", "退会"],
-  查看相簿: ["View album", "アルバムを見る"],
-  相簿照片: ["Gallery", "写真"],
-  登入: ["Sign in", "ログイン"],
-  註冊: ["Sign up", "新規登録"],
-  "忘記密碼 →": ["Forgot password →", "パスワード再設定 →"],
-  密碼救援: ["Account recovery", "アカウント復旧"],
-  邀請碼: ["Invite code", "招待コード"],
-  球場: ["Course", "ゴルフ場"],
-  人數: ["Group size", "人数"],
-  類型: ["Type", "種類"],
-  企業: ["Corporate", "法人"],
-  私人: ["Private", "プライベート"],
-  公開: ["Public", "公開"],
-  開團: ["Plan a round", "ラウンド作成"],
-  建立球局: ["Create group", "作成"],
-  日期: ["Date", "日付"],
-  加入球局: ["Join group", "参加"],
-  退出球局: ["Leave group", "退出"],
-  受邀帳號以逗號分隔: [
-    "Invited usernames, comma separated",
-    "招待者名をカンマで区切る",
-  ],
-  球場指南: ["Course guide", "ゴルフ場案内"],
-  文字訊息: ["Message", "メッセージ"],
-  傳送: ["Send", "送信"],
-  附上照片: ["Attach a photo", "写真を送信"],
-  標記已讀: ["Mark read", "既読にする"],
-  加入行事曆: ["Add to calendar", "予定に追加"],
-  協議改期: ["Reschedule", "日程変更"],
-  報到: ["Check in", "チェックイン"],
-  離場: ["Check out", "チェックアウト"],
-  開球時間: ["Tee time", "スタート時間"],
-  發送提案: ["Send proposal", "提案する"],
-  留言: ["Comment", "コメント"],
-  複製連結: ["Copy link", "リンクをコピー"],
-  上傳: ["Upload", "アップロード"],
-  客服與安全: ["Support & safety", "サポート・安全"],
-  建立工單: ["Open ticket", "問い合わせ"],
-  詢問助理: ["Ask assistant", "アシスタント"],
-  內容: ["Message", "内容"],
-  類別: ["Category", "種類"],
-  "認證資料 · 請用虛構測試圖片": [
-    "Verification · use test images only",
-    "本人確認・テスト画像のみ",
-  ],
-  成年身分審核: ["Age verification", "年齢確認"],
-  高爾夫經驗證明: ["Golf experience", "ゴルフ経験"],
-  新增媒體: ["Add media", "メディアを追加"],
-  限時動態: ["Stories", "ストーリー"],
-  短片: ["Video", "動画"],
-  "設定／解除休假": ["Toggle day off", "休みを切替"],
-  收益明細: ["Earnings", "収益"],
-  工作月曆: ["Calendar", "カレンダー"],
-  請登入: ["Please sign in", "ログインしてください"],
-};
-function localize() {
-  if (!locale) return;
-  for (const node of document.querySelectorAll(
-    "h1,h2,h3,summary,button,label,a,option,.metric,article,.tag",
-  ))
-    for (const child of node.childNodes) {
-      if (child.nodeType === 3) {
-        const text = child.textContent.trim();
-        if (Object.hasOwn(labelsI18n, text))
-          child.textContent = labelsI18n[text][locale - 1];
-      }
+const picker = document.createElement("div");
+picker.id = "languages";
+picker.innerHTML = ["中", "EN", "日本語"]
+  .map(
+    (label, i) =>
+      `<button type="button" lang="${languages[i]}" data-locale="${i}">${label}</button>`,
+  )
+  .join("");
+$("header").append(picker);
+const tr = (text, exact = false) =>
+  window.clubTranslate(text, languages[locale], exact);
+function translateTree(root) {
+  const nodes = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (nodes.nextNode()) {
+    const child = nodes.currentNode;
+    const node = child.parentElement;
+    if (node.closest("textarea,script,style,#languages,[translate=no]"))
+      continue;
+    if (
+      node.matches("option") &&
+      ["player", "target", "viewer", "agent"].includes(node.parentElement.name)
+    )
+      continue;
+    const original = originals.get(child) ?? child.data;
+    if (!original.trim()) continue;
+    originals.set(child, original);
+    // Dynamic content may only match a complete fixture; never translate substrings in chat.
+    const exact = !!node.closest("[data-copy]");
+    const next = tr(original, exact);
+    if (child.data !== next) child.data = next;
+  }
+  for (const attr of ["placeholder", "title", "alt", "aria-label"]) {
+    for (const el of root.querySelectorAll("[" + attr + "]")) {
+      const field = el.getAttributeNode(attr);
+      const original = originals.get(field) ?? field.value;
+      originals.set(field, original);
+      field.value = tr(original);
     }
+  }
 }
+function localize() {
+  document.documentElement.lang = languages[locale];
+  window.clubSaveLanguage(languages[locale]);
+  document.title = tr("同組 · Clubhouse");
+  for (const btn of picker.children)
+    btn.setAttribute(
+      "aria-pressed",
+      String(Number(btn.dataset.locale) === locale),
+    );
+  translateTree(document.body);
+  // Intrinsic grid sizing reserves the largest localized line count without cloning controls.
+  for (const box of document.querySelectorAll(".fit")) {
+    const alternates = languages.filter((_, i) => i !== locale);
+    const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+    const sizes = ["", ""];
+    while (walker.nextNode()) {
+      const child = walker.currentNode;
+      const original = originals.get(child) ?? child.data;
+      const parent = child.parentElement;
+      alternates.forEach((lang, i) => {
+        sizes[i] += parent.closest("[translate=no]")
+          ? original
+          : window.clubTranslate(
+              original,
+              lang,
+              !!parent.closest("[data-copy]"),
+            );
+      });
+    }
+    box.dataset.other = sizes[0];
+    box.dataset.third = sizes[1];
+  }
+}
+picker.addEventListener("click", (e) => {
+  const value = e.target.dataset.locale;
+  if (value === undefined) return;
+  locale = Number(value);
+  const url = new URL(location.href);
+  if (["club", "club-en", "club-ja"].includes(mode)) {
+    url.pathname = ["/club", "/club-en", "/club-ja"][locale];
+    url.searchParams.delete("lang");
+  } else if (locale) url.searchParams.set("lang", languages[locale]);
+  else url.searchParams.delete("lang");
+  history.replaceState(null, "", url);
+  localize();
+});
+localize();
 
 async function refresh() {
   [s, h] = await Promise.all([api("state"), api("v3/portal")]);
@@ -281,15 +292,13 @@ async function refresh() {
     (staff
       ? `<a href="${adminMode ? "/club" : "/admin"}">${adminMode ? "回會員中心" : "仲介後台 ↗"}</a>`
       : "") +
-    '<a href="/">返回首頁</a><div class="tools"><a href="/club">中</a><a href="/club-en">EN</a><a href="/club-ja">日本語</a></div>';
+    '<a href="/">返回首頁</a>';
   $("#session").innerHTML = me
-    ? esc(me) +
-      " · " +
-      esc(s.role) +
-      button("/logout", t("登出", "Logout", "ログアウト"))
+    ? `<span>${identity(me)} · <span>${esc(s.role)}</span></span>` +
+      button("/logout", "登出")
     : "SANDBOX";
   $("#banner").innerHTML =
-    `<small>PAIRING CLUB　/　${adminMode ? "OPERATIONS" : "MEMBERS"}</small><h1>${labels[tab]}</h1>${esc(h.settings.notice || t("沙盒體驗 · 僅限成年人於公開球場同行", "Demo · Adults only, public golf courses", "デモ · 成人限定、ゴルフ場でのプレーのみ"))}`;
+    `<small>PAIRING CLUB　/　${adminMode ? "OPERATIONS" : "MEMBERS"}</small><h1>${labels[tab]}</h1>${esc(h.settings.notice || "沙盒體驗 · 僅限成年人於公開球場同行")}`;
   $("#content").innerHTML =
     tab === "legal"
       ? legal()
@@ -308,15 +317,14 @@ async function refresh() {
       ?.scrollIntoView();
 }
 const credentials = () =>
-  field("name", t("帳號", "Username", "ユーザー名")) +
-  field("password", t("密碼", "Password", "パスワード"), "password");
+  field("name", "帳號") + field("password", "密碼", "password");
 function login() {
   return (
     card(
-      adminMode ? "仲介登入" : t("登入", "Sign in", "ログイン"),
+      adminMode ? "仲介登入" : "登入",
       form(
         "/login",
-        t("登入", "Sign in", "ログイン"),
+        "登入",
         credentials() +
           (otp ? field("code", "動態碼") : "") +
           "<small>" +
@@ -376,12 +384,12 @@ function legal() {
 }
 function home() {
   return (
-    `<section class="vip"><small>${esc(h.self.tier)}　/　PAIRING CLUB</small><h2>${esc(me)}</h2>${esc(h.self.bio)}<p>邀請碼 ${esc(h.self.code)} · 已邀請 ${h.referrals} 人</p></section><div class="grid metrics">${metric("已預約", s.orders.filter((x) => x.status === "paid").length)}${metric("收藏", s.favorites.length)}${metric("未讀對話", s.chats.filter((x) => !x.mine && !x.seen).length)}</div>` +
+    `<section class="vip"><small><span>${esc(h.self.tier)}</span>　/　PAIRING CLUB</small><h2 translate="no">${esc(me)}</h2>${copy(h.self.bio)}<p>邀請碼 ${esc(h.self.code)} · 已邀請 ${h.referrals} 人</p></section><div class="grid metrics">${metric("已預約", s.orders.filter((x) => x.status === "paid").length)}${metric("收藏", s.favorites.length)}${metric("未讀對話", s.chats.filter((x) => !x.mine && !x.seen).length)}</div>` +
     card(
       "最近訪客",
       list(
         h.visits,
-        (x) => `<p>${esc(x.visitor)} · ${esc(x.stamp.slice(0, 10))}</p>`,
+        (x) => `<p>${identity(x.visitor)} · ${esc(x.stamp.slice(0, 10))}</p>`,
       ),
     ) +
     card(
@@ -490,7 +498,7 @@ function people() {
         x.visible && x.approved && x.name !== me && !s.blocked.includes(x.name),
     )
     .sort((a, b) => score(b) - score(a));
-  return `<p>${t("模擬推薦依收藏、地區、節奏與完賽紀錄排序", "Ranked using favorites, region, pace and past rounds", "お気に入り、地域、ペースと履歴で並べ替え")}</p><div class="grid">${people.map((x) => `<article><img loading="lazy" src="${avatar(x)}" alt="${esc(x.name)}"><h3>${esc(x.name)}</h3>${tag(x.area)}${tag(x.language)}<p>${esc(x.bio)}</p>NT$ ${x.price} + 交通 ${x.transport} · ${esc(x.travel)}${button("visit", "查看相簿", { target: x.name })}</article>`).join("")}</div>`;
+  return `<p data-phrase>${"模擬推薦依收藏、地區、節奏與完賽紀錄排序"}</p><div class="grid">${people.map((x) => `<article><img loading="lazy" src="${avatar(x)}" alt="${esc(x.name)}"><h3 translate="no">${esc(x.name)}</h3>${tag(x.area)}${tag(x.language)}<p>${copy(x.bio)}</p>NT$ ${x.price} + 交通 ${x.transport} · ${esc(x.travel)}${button("visit", "查看相簿", { target: x.name })}</article>`).join("")}</div>`;
 }
 function library() {
   return (
@@ -510,7 +518,7 @@ function library() {
     `<div class="grid">${list(
       h.assets.filter((r) => r.owner === me && r.kind !== "chat"),
       (r) =>
-        `<article>${media(r)}${tag(r.status)}${tag(r.scope)}<p>${esc(r.caption)}</p>${
+        `<article>${media(r)}${tag(r.status)}${tag(r.scope)}<p>${copy(r.caption)}</p>${
           r.scope === "private" && ["album", "clip", "story"].includes(r.kind)
             ? form("grant", "授權觀看", field("target", "帳號"), { id: r.id }) +
               h.grants
@@ -540,15 +548,16 @@ function feed() {
           (!selected || x.owner === selected),
       ),
       (r) =>
-        `<article>${media(r)}${tag(r.kind)} ${esc(r.owner)}<p>${esc(r.caption)}</p></article>`,
+        `<article>${media(r)}${tag(r.kind)} ${esc(r.owner)}<p>${copy(r.caption)}</p></article>`,
     )}</div>` +
     list(
       s.posts.filter((p) => !selected || selected === p.author),
       (p) =>
-        `<section id="post${p.id}"><b>${esc(p.author)}</b><p>${esc(p.body)}</p><div class="tools">${button("like", "♡ " + (h.likes.find((x) => x.post === p.id)?.total || 0), { id: p.id })}<button data-share="${p.id}">複製連結</button></div>${h.replies
+        `<section id="post${p.id}"><b>${identity(p.author)}</b><p>${copy(p.body)}</p><div class="tools">${button("like", "♡ " + (h.likes.find((x) => x.post === p.id)?.total || 0), { id: p.id })}<button data-share="${p.id}">複製連結</button></div>${h.replies
           .filter((x) => x.post === p.id)
           .map(
-            (x) => `<blockquote>${esc(x.actor)} · ${esc(x.body)}</blockquote>`,
+            (x) =>
+              `<blockquote>${identity(x.actor)} · ${copy(x.body)}</blockquote>`,
           )
           .join(
             "",
@@ -597,6 +606,22 @@ function dates() {
     field("day", "日期", "date") + field("tee", "開球時間", "time", "08:00")
   );
 }
+function roundActions(o) {
+  const id = { id: o.id };
+  if (o.player === me && o.status === "invited")
+    return button("/quoted", "接受邀請", id) + button("/declined", "婉拒", id);
+  if (o.owner === me && o.status === "quoted")
+    return button("/hold", "保留時段", id);
+  if (o.owner === me && o.status === "hold")
+    return button("/pay", "模擬付款", id);
+  if (
+    o.status === "paid" &&
+    ((o.owner === me && !o.customer_done) ||
+      (o.player === me && !o.player_done))
+  )
+    return button("/finish", "確認完賽", id);
+  return "";
+}
 function rounds() {
   return list(s.orders, (o) =>
     card(
@@ -604,6 +629,10 @@ function rounds() {
       tag(o.day) +
         tag(o.tee) +
         tag(status[o.status]) +
+        (o.fee
+          ? `<p>${identity(o.player)} · NT$ ${o.fee} + ${o.rate}% · 合計 NT$ ${o.fee + Math.round((o.fee * o.rate) / 100)} · 額外上限 NT$ ${o.extra}</p>`
+          : "") +
+        roundActions(o) +
         (o.status !== "paid"
           ? ""
           : `<div class="tools">${button("arrive", "報到", { id: o.id })}${button("leave", "離場", { id: o.id })}<button data-ics="${o.id}">加入行事曆</button></div><p>已報到 ${o.arrival.length} 人 · 已離場 ${o.departure.length} 人</p>${o.proposal ? tag(o.proposal + " " + o.newtee) + (o.proposer === me ? "等待確認" : button("agree", "同意改期", { id: o.id }) + button("reject", "拒絕改期", { id: o.id })) : !o.arrival.length ? fold("協議改期", form("propose", "發送提案", dates(), { id: o.id })) : ""}<div class="messages" data-id="${o.id}">${messages(o.id)}</div>${form("/chat", "傳送", field("body", "文字訊息"), { id: o.id })}${fold("附上照片", upload("chat", o.id))}${button("read", "標記已讀", { id: o.id })}`),
@@ -620,7 +649,7 @@ function messages(id) {
     .sort((a, b) => String(a.created).localeCompare(String(b.created)))
     .map(
       (m) =>
-        `<div class="bubble ${m.mine ? "mine" : ""}">${m.mime ? media(m) : esc(m.body)} <small>${m.seen ? "已讀" : "未讀"}</small></div>`,
+        `<div class="bubble ${m.mine ? "mine" : ""}">${m.mime ? media(m) : copy(m.body)} <small>${m.seen ? "已讀" : "未讀"}</small></div>`,
     )
     .join("");
 }
@@ -729,9 +758,9 @@ function cases() {
     card(
       "#" + x.id + " " + x.kind,
       tag(x.actor) +
-        esc(x.body) +
+        copy(x.body) +
         (x.answer
-          ? "<blockquote>" + esc(x.answer) + "</blockquote>"
+          ? "<blockquote>" + copy(x.answer) + "</blockquote>"
           : staff
             ? form("answer", "回覆", field("answer", "處理回覆"), { id: x.id })
             : tag("處理中")),
@@ -740,7 +769,7 @@ function cases() {
 }
 function overview() {
   return (
-    `<div class="grid metrics">${metric("待媒合", s.orders.filter((x) => ["new", "declined", "expired"].includes(x.status)).length)}${metric("會員", h.people.length)}${metric("未回覆工單", h.cases.filter((x) => !x.answer).length)}${metric(
+    `<div class="grid metrics">${metric("待媒合", s.orders.filter((x) => ["new", "declined", "expired"].includes(x.status)).length)}${metric("會員總數", h.people.length)}${metric("未回覆工單", h.cases.filter((x) => !x.answer).length)}${metric(
       "平台收入",
       s.orders
         .filter((x) => x.status === "settled")
@@ -773,7 +802,17 @@ function orders() {
         "#" + x.id + " · " + x.day + " " + x.course + " · " + status[x.status],
         tag(x.tee) +
           tag(x.holes + " 洞") +
-          esc(x.preference) +
+          `<div class="fit">${copy(x.preference)}</div>` +
+          `<p class="fit"><span>${x.owner ? identity(x.owner) : "會員"} → ${x.player ? identity(x.player) : "待邀請"} · ${x.assigned ? identity(x.assigned) : "未分派"}</span></p>` +
+          (x.reason ? `<p>${copy(x.reason)}</p>` : "") +
+          (admin && x.status === "done" && Date.parse(x.deadline) <= Date.now()
+            ? button("/settle", "完成結算", { id: x.id })
+            : "") +
+          (admin && ["paid", "issue", "done"].includes(x.status)
+            ? form("/refund", "確認退款", field("reason", "退款原因"), {
+                id: x.id,
+              })
+            : "") +
           (admin
             ? form(
                 "assign",
@@ -816,7 +855,7 @@ function orders() {
           list(
             h.quotes.filter((q) => q.booking === x.id),
             (q) =>
-              `<p>${esc(q.agent)} → ${esc(q.player)}　NT$ ${q.fee} · ${q.rate}% · 上限 ${q.extra}</p>`,
+              `<p>${identity(q.agent)} → ${identity(q.player)}　NT$ ${q.fee} · ${q.rate}% · 上限 ${q.extra}</p>`,
           ),
       ),
   );
@@ -826,12 +865,7 @@ function crm() {
     '<input id="search" placeholder="姓名、偏好或備註">' +
     list(h.people, (p) =>
       fold(
-        p.name +
-          " · " +
-          p.role +
-          " · " +
-          p.tier +
-          (p.disabled ? " · 停權" : ""),
+        p.name,
         tag("結算 " + p.total + " 場") +
           tag("末次 " + (p.last || "無")) +
           tag(
@@ -874,6 +908,7 @@ function crm() {
                 { target: p.name },
               )
             : ""),
+        `${identity(p.name)} · <span>${esc(p.role)}</span> · <span>${esc(p.tier)}</span>${p.disabled ? " · 停權" : ""}`,
       ),
     )
   );
@@ -887,14 +922,14 @@ function checks() {
         (p) =>
           esc(p.name) +
           " · " +
-          esc(p.bio) +
+          copy(p.bio) +
           button("/approve", "核准球友", { player: p.name }),
       ),
     ) +
     `<div class="grid">${list(
       h.assets.filter((x) => x.kind !== "chat"),
       (r) =>
-        `<article>${media(r)}${tag(r.kind)}${tag(r.status)}<p>${esc(r.owner)} · ${esc(r.caption)}</p><p>${esc(r.screening)}</p>${button("review", "核准", { id: r.id, status: "approved" })}${button("review", "拒絕／撤下", { id: r.id, status: "rejected" })}</article>`,
+        `<article>${media(r)}${tag(r.kind)}${tag(r.status)}<p>${esc(r.owner)} · ${copy(r.caption)}</p><p>${esc(r.screening)}</p>${button("review", "核准", { id: r.id, status: "approved" })}${button("review", "拒絕／撤下", { id: r.id, status: "rejected" })}</article>`,
     )}</div>`
   );
 }
@@ -939,7 +974,7 @@ function audit() {
       list(
         s.events,
         (x) =>
-          `<p>${esc(x.created)} · ${esc(x.actor)} · ${esc(x.action)} · ${esc(x.ref)}</p>`,
+          `<p>${esc(x.created)} · ${identity(x.actor)} · ${esc(x.action)} · ${esc(x.ref)}</p>`,
       ),
     )
   );
@@ -978,18 +1013,32 @@ document.addEventListener("submit", async (e) => {
     a = f.dataset.act,
     d = Object.fromEntries(new FormData(f));
   if (
-    ["erase", "role", "disable", "announce", "remove", "unblock"].includes(a) &&
-    !confirm("請確認執行此操作")
+    [
+      "/settle",
+      "/refund",
+      "/pay",
+      "/finish",
+      "erase",
+      "role",
+      "disable",
+      "announce",
+      "remove",
+      "unblock",
+    ].includes(a) &&
+    !confirm(tr("請確認執行此操作"))
   )
     return;
   if (a === "help") {
-    $("#answer").textContent = /改期/.test(d.question)
+    $("#answer").textContent = /改期|reschedul|change.*date|日程|変更/i.test(
+      d.question,
+    )
       ? "從球局與訊息提出日期，對方同意後才生效。"
-      : /費/.test(d.question)
+      : /費|fee|price|cost|料金/i.test(d.question)
         ? "請在接受前核對報價和場費上限。"
-        : /隱私/.test(d.question)
+        : /隱私|privacy|private|プライバシー|個人情報/i.test(d.question)
           ? "私人相簿可逐一撤銷授權。"
           : "請建立工單，由客服追蹤。";
+    translateTree($("#answer"));
     return;
   }
   if (a === "push") {
@@ -1002,8 +1051,8 @@ document.addEventListener("submit", async (e) => {
       ) {
         await navigator.serviceWorker.register("/sw.js");
         const reg = await navigator.serviceWorker.ready;
-        await reg.showNotification("同組 · 沙盒測試", {
-          body: "你的球局有新消息",
+        await reg.showNotification(tr("同組 · 沙盒測試"), {
+          body: tr("你的球局有新消息"),
           icon: "/club192.png",
         });
       }
@@ -1033,6 +1082,7 @@ document.addEventListener("submit", async (e) => {
       if (a === "/login") {
         if (!f.querySelector("[name=code]"))
           f.insertAdjacentHTML("afterbegin", field("code", "動態碼"));
+        translateTree(f);
         notice(otp);
         return;
       }
@@ -1144,9 +1194,10 @@ setInterval(async () => {
     try {
       [s, h] = await Promise.all([api("state"), api("v3/portal")]);
       if (!s.name) return location.reload();
-      document
-        .querySelectorAll(".messages")
-        .forEach((x) => (x.innerHTML = messages(+x.dataset.id)));
+      document.querySelectorAll(".messages").forEach((x) => {
+        x.innerHTML = messages(+x.dataset.id);
+        translateTree(x);
+      });
     } catch {}
   }
 }, 5000);

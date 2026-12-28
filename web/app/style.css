@@ -702,3 +702,288 @@ body.night,
     padding: 6px 9px;
   }
 }
+
+/* Reserve space for the longest localized label without measuring text at runtime. */
+button,
+a {
+  transition-property: background-color, color, opacity;
+}
+.locale {
+  font-size: 13px;
+  width: 76px;
+  flex-shrink: 0;
+  padding: 7px 4px;
+  border: 1px solid #9faea5;
+  border-radius: 12px;
+  background: transparent;
+}
+header .wrap {
+  gap: 10px;
+}
+nav {
+  display: grid;
+  grid-template-columns: 128px 78px 100px 112px 64px 124px;
+  gap: 4px;
+}
+nav > * {
+  justify-content: center;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.login {
+  flex: 0 0 164px;
+  padding-inline: 12px;
+  gap: 7px;
+}
+.login > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.login svg {
+  flex-shrink: 0;
+}
+.hero p {
+  min-height: 3.3em;
+  max-width: 32em;
+}
+.hero h1 {
+  overflow-wrap: anywhere;
+}
+.scene button {
+  min-width: 68px;
+  justify-content: center;
+}
+.explore {
+  width: 190px;
+}
+.search .solid {
+  width: 194px;
+}
+.search label,
+.search div {
+  min-width: 0;
+}
+.filter {
+  width: 148px;
+  flex-shrink: 0;
+}
+.filter svg {
+  flex-shrink: 0;
+}
+#players .row h2 {
+  font-size: clamp(30px, 3vw, 36px);
+  letter-spacing: 0;
+}
+.tabs button {
+  flex: 0 0 150px;
+  padding-inline: 6px;
+}
+.tabs button:nth-child(1) {
+  flex-basis: 80px;
+}
+#players .tools button {
+  width: 92px;
+  justify-content: center;
+}
+#players .tools select {
+  width: 126px;
+}
+.profileMeta {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  height: 3.3em;
+}
+.mixer > button {
+  gap: 8px;
+  font-size: 14px;
+}
+dialog > .row:first-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  gap: 8px;
+  min-height: 68px;
+}
+dialog > .row:first-child h2 {
+  line-height: 1.24;
+  letter-spacing: 0;
+}
+dialog .tools > * {
+  max-width: 100%;
+}
+dialog button {
+  max-width: 100%;
+}
+dialog form {
+  grid-template-columns: minmax(0, 1fr);
+}
+dialog[open] {
+  scrollbar-gutter: stable;
+}
+dialog label,
+dialog small,
+dialog summary {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 1340px) {
+  nav {
+    display: none;
+  }
+  .menu {
+    display: flex;
+  }
+  .logo {
+    margin-right: auto;
+  }
+  .sound {
+    margin-left: 0;
+  }
+  .login {
+    margin-left: 0;
+  }
+}
+@media (max-width: 960px) {
+  .search .solid {
+    width: 150px;
+  }
+  .search select {
+    font-size: 15px;
+  }
+}
+@media (max-width: 750px) {
+  header .wrap {
+    gap: 6px;
+  }
+  .logo small {
+    display: none;
+  }
+  .hero p {
+    min-height: 3.3em;
+  }
+  .hero h1 {
+    font-size: clamp(29px, 8.4vw, 44px);
+  }
+  .scene button {
+    min-width: 54px;
+  }
+  .search .solid {
+    width: 100%;
+  }
+  .search select {
+    font-size: 13px;
+  }
+  .search label {
+    gap: 4px;
+  }
+  .search label > svg:last-child {
+    width: 14px;
+  }
+  .explore {
+    width: 160px;
+    gap: 12px;
+  }
+  #players .row h2 {
+    font-size: clamp(20px, 5.3vw, 25px);
+  }
+  .filter {
+    width: 118px;
+    gap: 5px;
+    padding-inline: 7px;
+  }
+  .filter select {
+    font-size: 13px;
+  }
+  .tabs button {
+    flex-basis: 128px;
+  }
+  #players .tools {
+    gap: 8px;
+  }
+  #players .tools input {
+    flex: 1 0 150px;
+    max-width: none;
+  }
+  #players .tools button {
+    width: 84px;
+    padding-inline: 8px;
+  }
+  .login {
+    flex-basis: 128px;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  dialog > .row:first-child h2 {
+    font-size: 20px;
+  }
+}
+@media (max-width: 470px) {
+  header .locale {
+    width: 65px;
+    font-size: 12px;
+    padding-inline: 1px;
+  }
+  .login {
+    flex-basis: 40px;
+    height: 40px;
+  }
+  .login > span {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+  }
+  .search label > svg:first-child {
+    display: none;
+  }
+  .search select {
+    width: calc(100% + 18px);
+  }
+  .search input {
+    font-size: 13px;
+  }
+}
+.logo {
+  width: 196px;
+}
+#players .row h2 {
+  flex: 1;
+}
+.search .solid {
+  white-space: nowrap;
+  gap: 12px;
+  padding-inline: 10px;
+}
+.search select {
+  width: calc(100% + 18px);
+}
+footer .tools {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+footer {
+  min-height: 165px;
+}
+@media (max-width: 750px) {
+  .logo {
+    width: 84px;
+  }
+  .search .solid {
+    padding-inline: 4px;
+    gap: 8px;
+  }
+  footer .tools {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  footer {
+    min-height: 245px;
+  }
+}
+
+dialog[open] {
+  height: min(670px, 88dvh);
+}
+dialog[open].compactPanel {
+  height: min(425px, 88dvh);
+}

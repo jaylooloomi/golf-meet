@@ -1,0 +1,368 @@
+{
+  "新北": ["New Taipei", "新北"],
+  "台北": ["Taipei", "台北"],
+  "桃園": ["Taoyuan", "桃園"],
+  "全部": ["All", "すべて"],
+  "新手友善": ["Beginner-friendly", "初心者歓迎"],
+  "穩定快打": ["Brisk pace", "テンポ重視"],
+  "輕鬆聊天": ["Sociable", "会話を楽しむ"],
+  "我的收藏": ["Favorites", "お気に入り"],
+  "待配對": ["Matching", "マッチング待ち"],
+  "等待球友回覆": ["Awaiting partner", "返答待ち"],
+  "重新配對": ["Matching again", "再手配中"],
+  "待確認報價": ["Review quote", "見積確認待ち"],
+  "待付款": ["Awaiting payment", "支払い待ち"],
+  "已預約": ["Booked", "予約済み"],
+  "爭議處理中": ["Under review", "異議対応中"],
+  "完賽待結算": ["Played, awaiting settlement", "プレー終了・精算待ち"],
+  "已結算": ["Settled", "精算済み"],
+  "保留到期": ["Hold expired", "仮予約期限切れ"],
+  "已取消": ["Canceled", "キャンセル済み"],
+  "已退款": ["Refunded", "返金済み"],
+  "連線失敗": ["Connection failed", "接続できません"],
+  "連線失敗，請重新整理": [
+    "Connection failed. Reload the page.",
+    "接続に失敗しました。ページを再読み込みしてください。"
+  ],
+  "登入": ["Sign in", "ログイン"],
+  "我的預約": ["Bookings", "予約一覧"],
+  "操作失敗": ["Could not complete that action.", "操作に失敗しました。"],
+  "地區": ["Region", "エリア"],
+  "日期": ["Date", "日付"],
+  "洞數": ["Holes", "ホール数"],
+  "18 洞": ["18 holes", "18ホール"],
+  "9 洞": ["9 holes", "9ホール"],
+  "預約需求": ["Booking request", "予約リクエスト"],
+  "探索球友": ["Find a partner", "ゴルフ仲間を探す"],
+  "球場動態": ["Feed", "新着投稿"],
+  "我的會所": ["My club", "マイクラブ"],
+  "媒合方式": ["How it works", "ご利用方法"],
+  "費用說明": ["Fees", "料金"],
+  "成為陪打球友": ["Join as a partner", "パートナー登録"],
+  "登入 / 註冊": ["Sign in / Join", "ログイン・登録"],
+  "選單": ["Menu", "メニュー"],
+  "晨光": ["Dawn", "朝"],
+  "午後": ["Day", "昼"],
+  "黃昏": ["Dusk", "夕方"],
+  "找個合拍的人，": ["Good company,", "気の合う仲間と"],
+  "一起下場": ["great golf", "コースへ"],
+  "精選有經驗的高爾夫球友，專人為你安排每一場。": [
+    "We pair you with experienced golfers for every round.",
+    "経験豊富なゴルファーとのラウンドを専任スタッフが手配します。"
+  ],
+  "打球地區": ["Region", "エリア"],
+  "預計日期": ["Date", "希望日"],
+  "球局類型": ["Round", "ホール数"],
+  "請專人配對": ["Match me", "手配を依頼"],
+  "精選陪打球友": ["Our partners", "おすすめ"],
+  "篩選地區": ["Filter by area", "エリアで絞り込む"],
+  "所有地區": ["All areas", "全エリア"],
+  "搜尋球友": ["Search partners", "パートナー検索"],
+  "搜尋球友、語言或球場": [
+    "Partner, language or course",
+    "名前・言語・コースで検索"
+  ],
+  "最低球齡": ["Minimum experience", "最低ゴルフ歴"],
+  "不限球齡": ["All levels", "経験不問"],
+  "5 年以上": ["5+ years", "5年以上"],
+  "10 年以上": ["10+ years", "10年以上"],
+  "深淺色": ["Theme", "色調"],
+  "球友介紹": ["Partner profile", "プロフィール"],
+  "· 球齡": ["·", "· ゴルフ歴"],
+  "年 ·": ["yrs ·", "年 ·"],
+  "收藏": ["Favorite", "お気に入り"],
+  "目前沒有符合的球友，請調整篩選或請專人配對。": [
+    "No matches yet. Try other filters or ask us to find a partner.",
+    "該当する方がいません。条件を変更するか、スタッフにご相談ください。"
+  ],
+  "陪打工作台": ["Partner desk", "パートナー専用"],
+  "仲介後台": ["Staff desk", "運営管理"],
+  "服務條款與隱私": ["Terms & privacy", "利用規約とプライバシー"],
+  "同組 PAIRING CLUB ·　沙盒體驗版，人物與金流均為模擬。僅限成年球友於公開球場打球。": [
+    "PAIRING CLUB · Sandbox with fictional profiles and simulated payments. Adults only. Play at public courses only.",
+    "PAIRING CLUB · 体験版。人物と決済は架空です。成人限定で、一般開放のゴルフ場のみご利用いただけます。"
+  ],
+  "關閉": ["Close", "閉じる"],
+  "會員中心": ["My account", "会員情報"],
+  "營運中心": ["Reports", "運営レポート"],
+  "移除動態": ["Delete post", "投稿を削除"],
+  "① 選擇球場與時間，送出需求。": [
+    "① Choose your course and tee time, then send a request.",
+    "① コースとスタート時間を選び、依頼を送ります。"
+  ],
+  "② 專人確認意願，提供球友與費用。": [
+    "② We check availability and send a partner suggestion and quote.",
+    "② スタッフが空き状況を確認し、候補者と料金をご案内します。"
+  ],
+  "③ 接受報價後有 15 分鐘完成模擬付款。": [
+    "③ Complete the simulated payment within 15 minutes of accepting the quote.",
+    "③ 見積承認後15分以内に模擬決済を完了してください。"
+  ],
+  "④ 在球場會館大廳集合，打完球雙方確認完賽。": [
+    "④ Meet in the clubhouse lobby. Both players confirm after the round.",
+    "④ クラブハウスのロビーに集合し、プレー後に双方で終了を確認します。"
+  ],
+  "限成年人，需自行訂場。禁止騷擾及私下加價。": [
+    "Adults only. Book the course yourself. Harassment and off-platform surcharges are prohibited.",
+    "成人限定。コースはご自身でご予約ください。迷惑行為や個別の追加請求は禁止です。"
+  ],
+  "以陪打費 NT$3,000 為例，平台費 20% 為 NT$600，共 NT$3,600。主揪另付雙方的球場費，陪打者場費上限會在付款前列明，交通由陪打者自理。未付款可直接取消，付款後請由訂單提出申訴或雨天退款申請，交由專人處理。": [
+    "A NT$3,000 partner fee plus a 20% service fee of NT$600 totals NT$3,600. The host also pays course fees for both golfers. The partner’s course fee cap is shown before payment. Partners cover their own travel. Cancel directly before payment. After payment, open your booking to report an issue or request a rain refund for staff review.",
+    "パートナー料金がNT$3,000なら、手数料20%（NT$600）を加え、合計NT$3,600です。主催者は別途、双方のプレー代を負担します。パートナーのプレー代上限は決済前に表示され、交通費は本人負担です。決済前は直接キャンセルできます。決済後の異議や雨天返金は予約から申請してください。スタッフが対応します。"
+  ],
+  "年 · 示意資料": ["yrs · Sample profile", "年 · サンプル"],
+  "檢舉檔案": ["Report profile", "プロフィールを通報"],
+  "檢舉原因": ["Reason for reporting", "通報理由"],
+  "提交檢舉": ["Submit report", "通報する"],
+  "不開放日期：": ["Unavailable dates ·", "予約不可日"],
+  "請洽專人確認": ["Check with staff", "スタッフにご確認ください"],
+  "邀請": ["Invite", "招待"],
+  "解除封鎖": ["Unblock", "ブロック解除"],
+  "封鎖配對": ["Block partner", "ブロックする"],
+  "註冊": ["Join", "新規登録"],
+  "帳號": ["Username", "ユーザー名"],
+  "密碼至少 8 字": ["Password (8+ characters)", "パスワード（8文字以上）"],
+  "沙盒登入碼": ["Demo code", "デモコード"],
+  "驗證碼": ["Verification code", "認証コード"],
+  "我已成年，同意僅於公開球場打球": [
+    "I am an adult and agree to play only at public courses.",
+    "私は成人で、一般開放のゴルフ場でのみプレーすることに同意します。"
+  ],
+  "邀請碼（選填）": ["Referral code (optional)", "招待コード（任意）"],
+  "模擬登入": ["demo login", "模擬ログイン"],
+  "建立新帳號": ["Create account", "アカウント作成"],
+  "已有帳號": ["Already registered? Sign in", "登録済みの方はログイン"],
+  "忘記密碼": ["Forgot password?", "パスワードをお忘れですか"],
+  "沙盒帳號 guest（客戶）、desk（仲介）、Mia（球友）": [
+    "Try guest (member), desk (admin) or Mia (partner).",
+    "体験用アカウントは guest（会員）、desk（管理者）、Mia（パートナー）です。"
+  ],
+  "共用示範密碼 ClubDemo88，請勿輸入真實個資。": [
+    "Shared password ClubDemo88. Do not enter real personal data.",
+    "共通パスワードは ClubDemo88 です。実際の個人情報を入力しないでください。"
+  ],
+  "希望邀請": ["Preferred partner", "希望パートナー"],
+  "由專人推薦": ["Staff recommendation", "スタッフにおまかせ"],
+  "已預訂的球場": ["Course you booked", "予約済みのコース"],
+  "私人球局 ·": ["Private round ·", "プライベート ·"],
+  "新手友善 · 同行 2 人": ["Beginner-friendly · 2 players", "初心者歓迎 · 2名"],
+  "偏好與人數": ["Preferences and group size", "希望条件と人数"],
+  "送出需求": ["Send request", "依頼を送信"],
+  "已送出申請，可在我的預約查看狀態。": [
+    "Application sent. Check its status under Bookings.",
+    "申請済みです。予約一覧で状況をご確認ください。"
+  ],
+  "球齡（年）": ["Years of golf", "ゴルフ歴（年）"],
+  "打球經驗與偏好，審核通過後公開": [
+    "Experience and preferences, public once approved",
+    "経験や希望条件（審査後に公開）"
+  ],
+  "我已成年，確認高爾夫經歷屬實，同意公開以上資料": [
+    "I am an adult, confirm my golf experience is accurate and agree to publish these details.",
+    "私は成人で、ゴルフ歴に偽りがなく、上記情報の公開に同意します。"
+  ],
+  "送出申請": ["Apply", "申請する"],
+  "仲介管理": ["Admin", "管理者"],
+  "陪打球友": ["Partner", "パートナー"],
+  "會員": ["Member", "会員"],
+  "登出": ["Sign out", "ログアウト"],
+  "球局對話與改期": ["Chat & reschedule", "チャット・日程変更"],
+  "排班工作台": ["Availability", "スケジュール"],
+  "洞 · 實收": ["holes · Net fee", "ホール · 受取額"],
+  "同意推薦": ["Accept offer", "承諾する"],
+  "拒絕推薦": ["Decline offer", "辞退する"],
+  "待審核 ·": ["Awaiting review ·", "審査中 ·"],
+  "核准申請": ["Approve", "承認"],
+  "休假日": ["Days off", "休み"],
+  "設定／解除休假": ["Toggle day off", "休みを設定・解除"],
+  "服務費": ["service fees", "手数料"],
+  "收益": ["earnings", "収益"],
+  "爭議": ["Disputes", "異議申立"],
+  "還沒有預約。選好時間後就能安排球局。": [
+    "No bookings yet. Choose a tee time to get started.",
+    "まだ予約がありません。日時を選んで依頼しましょう。"
+  ],
+  "洞": ["holes", "ホール"],
+  "陪打": ["Partner fee", "同伴料"],
+  "＋ 服務費": ["+ service fee", "＋ 手数料"],
+  "合計": ["Total", "合計"],
+  "· 另付陪打場費上限": [
+    "· Additional partner course fee up to",
+    "· パートナーのプレー代上限"
+  ],
+  "，本人場費另計": [", plus your own course fee", "、ご自身のプレー代は別途"],
+  "平台費率 (%)": ["Service fee (%)", "手数料率 (%)"],
+  "陪打實收": ["Net partner fee", "受取額"],
+  "陪打場費上限": ["Partner course fee cap", "パートナーのプレー代上限"],
+  "發送邀請": ["Send invitation", "招待を送信"],
+  "接受邀請": ["Accept invitation", "招待を承諾"],
+  "婉拒": ["Decline", "辞退"],
+  "接受報價": ["Accept quote", "見積を承認"],
+  "保留至": ["Held until", "仮予約期限"],
+  "模擬付款": ["Simulate payment", "模擬決済"],
+  "取消預約": ["Cancel booking", "予約をキャンセル"],
+  "開球前 20 分鐘於球場會館大廳集合。": [
+    "Meet in the clubhouse lobby 20 minutes before tee time.",
+    "スタート20分前にクラブハウスのロビーへ集合してください。"
+  ],
+  "確認完賽": ["Confirm completion", "終了を確認"],
+  "等待雙方確認": ["Awaiting both confirmations", "双方の確認待ち"],
+  "申訴或退款原因": ["Reason for dispute or refund", "異議・返金申請の理由"],
+  "全額退款": ["Full refund", "全額返金"],
+  "申訴／申請退款": ["Report issue / request refund", "異議・返金申請"],
+  "封鎖主揪後續邀請": [
+    "Block future invites from this host",
+    "この主催者からの招待をブロック"
+  ],
+  "完賽評價": ["Round review", "ラウンド評価"],
+  "公開短評": ["Public review", "公開レビュー"],
+  "發表評價": ["Post review", "評価を投稿"],
+  "再次邀約": ["Invite again", "再度招待"],
+  "完賽 24 小時後": ["24 hours after play", "プレー終了24時間後"],
+  "結算": ["Settle", "精算"],
+  "操作紀錄": ["Activity log", "操作履歴"],
+  "處理中…": ["Working…", "処理中…"],
+  "訂單,球場,日期,球友,主揪,狀態,實收總額,仲介": [
+    "Booking,Course,Date,Partner,Host,Status,Received,Broker",
+    "予約,コース,日付,パートナー,主催者,状態,受取総額,担当者"
+  ],
+  "搜尋球場、地區、客戶或仲介": [
+    "Course, region, customer or broker",
+    "コース・地域・会員・担当者で検索"
+  ],
+  "CLUB REPORT　·　已結算": ["CLUB REPORT · SETTLED", "CLUB REPORT · 精算済み"],
+  "平台收入 NT$": ["Revenue NT$", "売上 NT$"],
+  "回購率": ["Repeat rate", "リピート率"],
+  "近七日訂單結算額（依建單日 UTC）": [
+    "Seven-day settlements by booking date (UTC)",
+    "直近7日間の精算額（予約作成日、UTC）"
+  ],
+  "匯出 Excel 用 CSV": ["Export CSV for Excel", "Excel用CSVを出力"],
+  "球友業績": ["Partner results", "パートナー実績"],
+  "客戶消費": ["Customer spending", "顧客別利用額"],
+  "仲介成交": ["Broker results", "担当者別実績"],
+  "熱門球場": ["Popular courses", "人気コース"],
+  "熱門地區": ["Popular regions", "人気エリア"],
+  "場 · NT$": ["rounds · NT$", "ラウンド · NT$"],
+  "球友接單率（已回覆）": ["Acceptance rate among replies", "承諾率（回答分）"],
+  "尚未回覆": ["No response yet", "未回答"],
+  "檢舉": ["Report", "通報"],
+  "標記已處理": ["Mark resolved", "対応済みにする"],
+  "已模擬驗證": ["Demo verified", "模擬認証済み"],
+  "尚未驗證": ["Unverified", "未認証"],
+  "兩步驟登入": ["Two-step login", "2段階ログイン"],
+  "密碼登入": ["Password login", "パスワードログイン"],
+  "會員等級 · 免費模擬": ["Membership · Free demo", "会員ランク · 無料体験"],
+  "一般預約": ["Standard booking", "通常予約"],
+  "進階篩選": ["More filters", "詳細検索"],
+  "進階篩選與私人球局需求": [
+    "More filters and private rounds",
+    "詳細検索・プライベート予約"
+  ],
+  "驗證中心 · 沙盒收件匣": ["Verification · Demo inbox", "認証 · 体験用受信箱"],
+  "模擬手機與信箱驗證。測試碼僅供本機體驗，沒有對外發送。": [
+    "Try phone and email verification. Demo codes stay here and are never sent externally.",
+    "携帯・メール認証の体験版です。テストコードはここに表示され、外部には送信されません。"
+  ],
+  "取得測試碼": ["Get demo code", "テストコードを取得"],
+  "六位驗證碼": ["Six-digit code", "6桁の認証コード"],
+  "啟用登入二次驗證模擬": [
+    "Enable simulated two-step login",
+    "模擬2段階認証を有効にする"
+  ],
+  "確認設定": ["Save settings", "設定を保存"],
+  "球友檔案與隱私": ["Profile and privacy", "プロフィールとプライバシー"],
+  "常打球場": ["Home course", "よく行くコース"],
+  "語言": ["Language", "言語"],
+  "簡介": ["About me", "自己紹介"],
+  "公開檔案、照片與動態": [
+    "Make my profile, photos and posts public",
+    "プロフィール・写真・投稿を公開"
+  ],
+  "儲存檔案": ["Save profile", "プロフィールを保存"],
+  "請選擇小於 2MB 的照片": [
+    "Choose a photo under 2 MB.",
+    "2MB未満の写真を選んでください。"
+  ],
+  "本人授權此照片用於個人頁及動態": [
+    "I allow this photo on my profile and posts.",
+    "プロフィールと投稿での写真利用に同意します"
+  ],
+  "更新照片": ["Update photo", "写真を更新"],
+  "分享今天的球場故事": [
+    "Share your day on the course",
+    "今日のラウンドをシェア"
+  ],
+  "發布動態": ["Publish post", "投稿する"],
+  "站內通知 · 同步模擬 LINE／Email": [
+    "Notifications · Simulated LINE and email",
+    "通知 · LINEとメールの送信体験"
+  ],
+  "已投遞": ["Delivered", "配信済み"],
+  "傳送中": ["Sending", "送信中"],
+  "調整日期": ["Change date", "日付を変更"],
+  "申請新日期": ["Request new date", "新しい日程を申請"],
+  "開球前 20 分鐘，會館大廳見。": [
+    "Meet in the clubhouse lobby 20 minutes before tee time.",
+    "スタート20分前にクラブハウスのロビーに集合。"
+  ],
+  "球局邀請卡與對話": ["Round invitation and chat", "招待カードとチャット"],
+  "已複製": ["Copied", "コピーしました"],
+  "請直接選取文字分享": [
+    "Select and copy the text to share.",
+    "テキストを選択して共有してください"
+  ],
+  "複製邀請卡": ["Copy invitation", "招待をコピー"],
+  "我": ["Me", "自分"],
+  "同組球友": ["Partner", "同組のゴルファー"],
+  "確認集合時間或穿著": [
+    "Check meeting time or dress code",
+    "集合時間や服装を確認"
+  ],
+  "傳送訊息": ["Send message", "メッセージを送る"],
+  "加邀候選 ·": ["Alternates ·", "追加候補 ·"],
+  "加邀球友": ["Invite alternate", "候補者を招待"],
+  "另一位球友 ·": ["Alternate ·", "追加候補 ·"],
+  "· 含服務費 NT$": ["· Including fees NT$", "· 手数料込み NT$"],
+  "，場費上限": [", course fee cap", "、プレー代上限"],
+  "選擇": ["Choose", "選択"],
+  "指定球友": ["requested", "指名"],
+  "節奏相符": ["pace match", "ペース一致"],
+  "熟悉球場": ["knows course", "コースに詳しい"],
+  "推薦": ["Top pick", "おすすめ"],
+  "同區有空": ["available nearby", "近隣で空きあり"],
+  "目前無人可約，請協調改期": [
+    "Nobody is available. Arrange a new date.",
+    "空きがありません。日程を調整してください。"
+  ],
+  "晨霧鋼琴": ["Misty Morning Piano", "朝霧のピアノ"],
+  "露台 Bossa": ["Terrace Bossa", "テラスのボサノバ"],
+  "午後爵士": ["Afternoon Jazz", "午後のジャズ"],
+  "日落 Lounge": ["Sunset Lounge", "夕暮れのラウンジ"],
+  "林間木吉他": ["Forest Guitar", "森のギター"],
+  "球場自然聲": ["Course Ambience", "コースの自然音"],
+  "球場音樂": ["Course audio", "コースの音楽"],
+  "收合音樂": ["Close audio", "音楽を閉じる"],
+  "疊加風聲與鳥鳴": ["Add wind and birdsong", "風と鳥の声を重ねる"],
+  "音量": ["Volume", "音量"],
+  "音樂載入失敗，請再試一次": [
+    "Audio unavailable. Try again.",
+    "音楽を読み込めません。再試行してください。"
+  ],
+  "同組 • Pairing Club｜高爾夫球友媒合": [
+    "Pairing Club · Golf partners in Taiwan",
+    "Pairing Club · ゴルフ仲間を探す"
+  ],
+  "探索北台灣高爾夫球友，選擇日期、球場與節奏，專人安排同組下場。": [
+    "Find a golf partner in northern Taiwan. Choose a day, course and pace, and our team will arrange your round.",
+    "台湾北部でゴルフ仲間を探しましょう。日程・コース・ペースに合わせ、スタッフが手配します。"
+  ],
+  "找個合拍的人，一起下場。": [
+    "Find a partner for your next round.",
+    "気の合う仲間とコースへ。"
+  ],
+  "同組 Pairing Club": ["Pairing Club", "ペアリングクラブ"],
+  "已接受": ["Accepted", "承諾済み"],
+  "找不到頁面": ["Page not found", "ページが見つかりません"],
+  "返回首頁": ["Home", "ホームに戻る"]
+}

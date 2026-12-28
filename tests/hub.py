@@ -32,10 +32,13 @@ with sync_playwright() as p:
         for href in links:
             page.locator(f'nav a[href="{href}"]').click()
             page.locator(f'nav a.sel[href="{href}"]').wait_for()
-            assert (
-                not page.locator("output").is_visible()
-                or page.locator("output").inner_text() == "操作完成"
-            ), (name, href, page.locator("output").inner_text())
+            assert not page.locator("output").is_visible() or page.locator(
+                "output"
+            ).inner_text() in ("操作完成", "Done", "完了しました"), (
+                name,
+                href,
+                page.locator("output").inner_text(),
+            )
             assert page.evaluate("document.documentElement.scrollWidth<=innerWidth"), (
                 name,
                 href,

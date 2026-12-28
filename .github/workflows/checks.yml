@@ -33,6 +33,13 @@ jobs:
           python tests/loop.py
           python tests/browser.py
           python tests/trial.py 3
+          docker compose exec -T api python - --sandbox < ops/seed_club.py
+          docker compose exec -T api python - --sandbox < ops/seed_club.py | grep 'Already seeded'
+          python tests/front_layout.py
+          python tests/locale_layout.py
+          python tests/broker_flow.py
+          python tests/player_flow.py
+          python tests/staff_flow.py
           sh tests/restore.sh
       - if: always()
         run: docker compose down

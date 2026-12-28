@@ -53,6 +53,7 @@ export default function Home() {
     [years, Y] = useState(0);
   const [scene, Scene] = useState(0);
   const touch = useRef(0);
+  const [site, setSite] = useState<any>({});
   const admin = s.role === "admin";
   const load = async () => {
     let r = await fetch("/api/state", { cache: "no-store" });
@@ -70,6 +71,13 @@ export default function Home() {
     if (!s.name) V(JSON.parse(localStorage.getItem("fav:" + s.name) || "[]"));
   }, [s.name]);
   useEffect(() => {
+    fetch("/api/v3/portal")
+      .then((x) => x.json())
+      .then((x) => {
+        setSite(x.settings);
+        Scene(Number(x.settings.scene || 0));
+      })
+      .catch(() => {});
     if ("serviceWorker" in navigator)
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     document.body.classList.toggle("night", localStorage.dark === "true");
@@ -179,6 +187,7 @@ export default function Home() {
         探索球友
       </a>
       <button onClick={() => open("球場動態")}>球場動態</button>
+      <a href="/club">我的會所</a>
       <button onClick={() => open("媒合方式")}>媒合方式</button>
       <button onClick={() => open("費用說明")}>費用說明</button>
       <button onClick={() => auth("成為陪打球友")}>成為陪打球友</button>
@@ -193,10 +202,7 @@ export default function Home() {
         .join(" ")
         .toLowerCase()
         .includes(q.toLowerCase()) &&
-      (!day ||
-        ![...s.off, ...s.busy].some(
-          (x: any) => x.player === p.name && x.day === day,
-        )) &&
+      (!day || !s.off.some((x: any) => x.player === p.name && x.day === day)) &&
       (!region || region === p.area) &&
       (style === "全部" ||
         (style === "我的收藏" ? fav.includes(p.name) : p.bio.includes(style))),
@@ -254,6 +260,11 @@ export default function Home() {
         </div>
       </header>
       <main>
+        {site.notice && (
+          <div className="wrap" role="status">
+            {site.notice}
+          </div>
+        )}
         <section className={"hero time" + scene}>
           <div className="wrap">
             <div className="eyebrow">GOLF PAIRING CLUB</div>
@@ -269,7 +280,7 @@ export default function Home() {
               ))}
             </div>
             <h1>
-              找個合拍的人，
+              {site.title || "找個合拍的人，"}
               <br />
               一起下場<span>。</span>
             </h1>
@@ -360,6 +371,15 @@ export default function Home() {
                   <button
                     className="card"
                     onClick={() => {
+                      if (s.name && p.name !== s.name)
+                        fetch("/api/v3/visit", {
+                          method: "POST",
+                          headers: {
+                            "X-Club": "1",
+                            "Content-Type": "application/json",
+                          },
+                          body: JSON.stringify({ target: p.name }),
+                        }).catch(() => {});
                       W(p);
                       open("球友介紹");
                     }}
@@ -400,6 +420,14 @@ export default function Home() {
             )}
           </section>
           <footer>
+            <div className="tools">
+              <a href="/club">我的會所</a>
+              <a href="/studio#schedule">陪打工作台</a>
+              <a href="/admin">仲介後台</a>
+              <a href="/legal">服務條款與隱私</a>
+              <a href="/club-en">English</a>
+              <a href="/club-ja">日本語</a>
+            </div>
             同組 PAIRING CLUB　
             ·　沙盒體驗版，人物與金流均為模擬。僅限成年球友於公開球場打球。
             {!panel && err}
@@ -536,6 +564,9 @@ export default function Home() {
                 我已成年，同意僅於公開球場打球
               </label>
             )}
+            {panel === "註冊" && (
+              <input name="referral" placeholder="邀請碼（選填）" />
+            )}
             <button className="solid">{panel}</button>
             {panel === "登入" && (
               <div className="tools">
@@ -559,7 +590,8 @@ export default function Home() {
               {panel === "登入" ? "建立新帳號" : "已有帳號"}
             </button>
             <small>
-              沙盒帳號 guest（客戶）、desk（仲介）、Mia（球友）
+              <a href="/club#reset">忘記密碼</a>沙盒帳號
+              guest（客戶）、desk（仲介）、Mia（球友）
               <br />
               共用示範密碼 ClubDemo88，請勿輸入真實個資。
             </small>
@@ -620,6 +652,12 @@ export default function Home() {
               <button onClick={() => run("logout", {}, "")}>登出</button>
             </div>
             <div className="tools">
+              <a href="/club">我的會所</a>
+              <a href="/club#rounds">球局對話與改期</a>
+              {["admin", "broker", "support"].includes(s.role) && (
+                <a href="/admin">仲介後台</a>
+              )}
+              {s.role === "player" && <a href="/studio#schedule">排班工作台</a>}
               <button onClick={() => open("會員中心")}>會員中心</button>
               {admin && (
                 <button onClick={() => open("營運中心")}>營運中心</button>

@@ -7,7 +7,7 @@ with sync_playwright() as p:
         args=["--no-sandbox"],
     )
     t = b.new_page(viewport={"width": 320, "height": 820})
-    t.goto("http://127.0.0.1:8080")
+    t.goto(os.environ.get("BASE_URL", "http://127.0.0.1:8080"))
     t.locator("article").first.wait_for()
     t.get_by_label("球場音樂").click()
     t.locator(".mixer input[type=checkbox]").uncheck()

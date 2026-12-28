@@ -353,3 +353,177 @@ blockquote {
     overflow-wrap: anywhere;
   }
 }
+
+/* Stable slots for all three locales, including narrow phones. */
+html {
+  scrollbar-gutter: stable;
+}
+header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+}
+#session {
+  justify-content: end;
+  min-width: 0;
+}
+#session form {
+  margin: 0;
+}
+#session button {
+  inline-size: 108px;
+  padding-inline: 4px;
+}
+#languages {
+  flex-wrap: nowrap;
+  gap: 2px;
+  border: 1px solid #ffffff55;
+  border-radius: 10px;
+  padding: 3px;
+}
+#languages button {
+  width: 44px;
+  padding: 0;
+  height: 36px;
+  background: transparent;
+  font-size: 13px;
+}
+#languages button:last-child {
+  width: 56px;
+}
+#languages button[aria-pressed="true"] {
+  color: #10372e;
+  background: #faf9f4;
+}
+nav a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+}
+nav a:before {
+  content: "";
+  flex: 0 0 12px;
+  margin-right: 8px;
+}
+nav a.sel:before {
+  margin-right: 8px;
+}
+#banner {
+  line-height: 1.7;
+}
+#banner h1 {
+  font-family: system-ui, sans-serif;
+}
+#content form > button {
+  min-width: 128px;
+}
+#content label {
+  min-width: 0;
+}
+#content label > :is(input, select, textarea) {
+  min-width: 0;
+  width: 100%;
+}
+#content label.tick > input {
+  width: auto;
+}
+@media (max-width: 800px) {
+  header {
+    grid-template-columns: 1fr auto;
+    row-gap: 8px;
+  }
+  #languages {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  #session {
+    grid-column: 1/-1;
+    max-width: none;
+    justify-content: space-between;
+  }
+  #session button {
+    height: 36px;
+    padding-block: 0;
+  }
+  nav a {
+    flex: 0 0 176px;
+    font-size: 14px;
+    padding: 8px;
+  }
+  #banner {
+    min-height: 166px;
+    font-size: 14px;
+  }
+  #banner h1 {
+    font-size: clamp(19px, 5.7vw, 27px);
+    letter-spacing: 0;
+  }
+  #banner small {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+}
+button,
+.btn {
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+#content form > button {
+  flex-basis: 144px;
+}
+@media (min-width: 801px) {
+  #banner {
+    min-height: 216px;
+  }
+}
+nav {
+  align-self: start;
+}
+header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+#layout :is(input, textarea, select, button, summary) {
+  scroll-margin-top: 125px;
+}
+.fit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+summary .fit {
+  display: inline-grid;
+  width: calc(100% - 1.6em);
+  vertical-align: top;
+}
+.fit > span,
+.fit::before,
+.fit::after {
+  grid-area: 1/1;
+  min-width: 0;
+}
+.fit::before,
+.fit::after {
+  visibility: hidden;
+  pointer-events: none;
+}
+.fit::before {
+  content: attr(data-other);
+}
+.fit::after {
+  content: attr(data-third);
+}
+nav a {
+  line-height: 1.4;
+}
+.cal {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+.cal i {
+  font-size: clamp(9px, 2.6vw, 11px);
+  overflow-wrap: anywhere;
+}
+#session > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

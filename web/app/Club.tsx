@@ -1,9 +1,24 @@
 "use client";
+import { useLanguage } from "./locale";
+import { status } from "./status";
 import { useState } from "react";
 export function Dashboard({ s, run }: any) {
+  const { tr, lang, sample } = useLanguage();
+
   const [filter, F] = useState("");
   const orders = s.orders.filter((o: any) =>
-    [o.area, o.course, o.player, o.owner, o.broker].join(" ").includes(filter),
+    [
+      o.area,
+      o.course,
+      tr(o.area),
+      sample(o.course),
+      o.player,
+      o.owner,
+      o.broker,
+    ]
+      .join(" ")
+      .toLowerCase()
+      .includes(filter.toLowerCase()),
   );
   const settled = orders.filter((o: any) => o.status === "settled");
   const cash = (a: any[]) => a.reduce((v, o) => v + o.paid, 0);
@@ -36,16 +51,18 @@ export function Dashboard({ s, run }: any) {
     const url = URL.createObjectURL(
       new Blob(
         [
-          "\uFEFF訂單,球場,日期,球友,主揪,狀態,實收總額,仲介\r\n" +
+          "\uFEFF" +
+            tr("訂單,球場,日期,球友,主揪,狀態,實收總額,仲介") +
+            "\r\n" +
             orders
               .map((o: any) =>
                 [
                   o.id,
-                  o.course,
+                  sample(o.course),
                   o.day,
                   o.player,
                   o.owner,
-                  o.status,
+                  tr(status[o.status]),
                   o.paid,
                   o.broker,
                 ]
@@ -66,22 +83,23 @@ export function Dashboard({ s, run }: any) {
   return (
     <>
       <input
-        placeholder="搜尋球場、地區、客戶或仲介"
+        placeholder={tr("搜尋球場、地區、客戶或仲介")}
         value={filter}
         onChange={(e) => F(e.target.value)}
       />
       <div className="vip">
-        <small>CLUB REPORT　·　已結算</small>
-        <h2>NT$ {cash(settled).toLocaleString()}</h2>平台收入 NT${" "}
-        {cash(settled) - settled.reduce((v: number, o: any) => v + o.fee, 0)}
-        　回購率{" "}
+        <small>{tr("CLUB REPORT　·　已結算")}</small>
+        <h2>NT$ {cash(settled).toLocaleString()}</h2>
+        {tr("平台收入 NT$")}{" "}
+        {cash(settled) - settled.reduce((v: number, o: any) => v + o.fee, 0)}　
+        {tr("回購率")}{" "}
         {Math.round(
           (buyers.filter((x) => x.count > 1).length * 100) /
             (buyers.length || 1),
         )}
         %
       </div>
-      近七日訂單結算額（依建單日 UTC）
+      {tr("近七日訂單結算額（依建單日 UTC）")}
       <div className="chart">
         {trend.map((x) => (
           <div key={x.day}>
@@ -99,7 +117,7 @@ export function Dashboard({ s, run }: any) {
         ))}
       </div>
       <button className="solid" onClick={csv}>
-        匯出 Excel 用 CSV
+        {tr("匯出 Excel 用 CSV")}
       </button>
       {Object.entries({
         player: "球友業績",
@@ -109,16 +127,17 @@ export function Dashboard({ s, run }: any) {
         area: "熱門地區",
       }).map(([key, title]) => (
         <details key={key}>
-          <summary>{title}</summary>
+          <summary>{tr(title)}</summary>
           {ranking(key).map((x) => (
             <div key={x.k}>
-              {x.k} · {x.count} 場 · NT$ {x.sum}
+              {key === "area" ? tr(x.k) : key === "course" ? sample(x.k) : x.k}{" "}
+              · {x.count} {tr("場 · NT$")} {x.sum}
             </div>
           ))}
         </details>
       ))}
       <details>
-        <summary>球友接單率（已回覆）</summary>
+        <summary>{tr("球友接單率（已回覆）")}</summary>
         {ranking("player", orders).map((x) => {
           const replied = orders.filter(
             (o: any) =>
@@ -134,16 +153,16 @@ export function Dashboard({ s, run }: any) {
                         .length) /
                       replied.length,
                   ) + "%"
-                : "尚未回覆"}
+                : tr("尚未回覆")}
             </div>
           );
         })}
       </details>
       {s.reports.map((r: any) => (
         <section key={r.id}>
-          檢舉 {r.target} · {r.reason}
+          {tr("檢舉")} {r.target} · {r.reason}
           <button onClick={() => run("resolve", { id: r.id }, "營運中心")}>
-            標記已處理
+            {tr("標記已處理")}
           </button>
         </section>
       ))}
@@ -151,27 +170,32 @@ export function Dashboard({ s, run }: any) {
   );
 }
 export function Member({ s, form, run, code }: any) {
+  const { tr, lang, sample } = useLanguage();
+
   const me = s.players.find((p: any) => p.name === s.name);
   return (
     <>
       <div className="vip">
-        PAIRING CLUB　 /　 {s.account.tier}
+        PAIRING CLUB　 /　 {tr(s.account.tier)}
         <h2>{s.name}</h2>
-        {s.account.verified ? "已模擬驗證" : "尚未驗證"} ·{" "}
-        {s.account.mfa ? "兩步驟登入" : "密碼登入"}
+        {s.account.verified ? tr("已模擬驗證") : tr("尚未驗證")} ·{" "}
+        {s.account.mfa ? tr("兩步驟登入") : tr("密碼登入")}
       </div>
       <details>
-        <summary>會員等級 · 免費模擬</summary>
+        <summary>{tr("會員等級 · 免費模擬")}</summary>
         {["Member", "Gold", "Black"].map((x, i) => (
           <button key={x} onClick={() => run("tier", { tier: x }, "會員中心")}>
-            {x} · {["一般預約", "進階篩選", "進階篩選與私人球局需求"][i]}
+            {tr(x)} ·{" "}
+            {[tr("一般預約"), tr("進階篩選"), tr("進階篩選與私人球局需求")][i]}
           </button>
         ))}
       </details>
       <details>
-        <summary>驗證中心 · 沙盒收件匣</summary>
-        <p>模擬手機與信箱驗證。測試碼僅供本機體驗，沒有對外發送。</p>
-        <button onClick={() => run("code", {}, "會員中心")}>取得測試碼</button>
+        <summary>{tr("驗證中心 · 沙盒收件匣")}</summary>
+        <p>{tr("模擬手機與信箱驗證。測試碼僅供本機體驗，沒有對外發送。")}</p>
+        <button onClick={() => run("code", {}, "會員中心")}>
+          {tr("取得測試碼")}
+        </button>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -184,24 +208,24 @@ export function Member({ s, form, run, code }: any) {
           }}
         >
           {code}
-          <input name="code" required placeholder="六位驗證碼" />
+          <input name="code" required placeholder={tr("六位驗證碼")} />
           <label>
             <input type="checkbox" name="mfa" defaultChecked={s.account.mfa} />{" "}
-            啟用登入二次驗證模擬
+            {tr("啟用登入二次驗證模擬")}
           </label>
-          <button>確認設定</button>
+          <button>{tr("確認設定")}</button>
         </form>
       </details>
       {s.role === "player" && me && (
         <>
           <details>
-            <summary>球友檔案與隱私</summary>
+            <summary>{tr("球友檔案與隱私")}</summary>
             <form onSubmit={form("profile", "會員中心")}>
-              常打球場
+              {tr("常打球場")}
               <input name="course" defaultValue={me.course} required />
-              語言
+              {tr("語言")}
               <input name="language" defaultValue={me.language} required />
-              簡介
+              {tr("簡介")}
               <textarea name="bio" required defaultValue={me.bio} />
               <label>
                 <input
@@ -209,15 +233,16 @@ export function Member({ s, form, run, code }: any) {
                   name="visible"
                   defaultChecked={me.visible}
                 />
-                公開檔案、照片與動態
+                {tr("公開檔案、照片與動態")}
               </label>
-              <button>儲存檔案</button>
+              <button>{tr("儲存檔案")}</button>
             </form>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 const file = new FormData(e.currentTarget).get("photo") as File;
-                if (file.size >= 2000000) return alert("請選擇小於 2MB 的照片");
+                if (file.size >= 2000000)
+                  return alert(tr("請選擇小於 2MB 的照片"));
                 const r = new FileReader();
                 r.onload = () =>
                   run(
@@ -236,27 +261,27 @@ export function Member({ s, form, run, code }: any) {
               />
               <label>
                 <input type="checkbox" required />{" "}
-                本人授權此照片用於個人頁及動態
+                {tr("本人授權此照片用於個人頁及動態")}
               </label>
-              <button>更新照片</button>
+              <button>{tr("更新照片")}</button>
             </form>
           </details>
           <form onSubmit={form("post", "球場動態")}>
             <textarea
               required
               name="body"
-              placeholder="分享今天的球場故事"
+              placeholder={tr("分享今天的球場故事")}
               maxLength={160}
             />
-            <button>發布動態</button>
+            <button>{tr("發布動態")}</button>
           </form>
         </>
       )}
       <details open>
-        <summary>站內通知 · 同步模擬 LINE／Email</summary>
+        <summary>{tr("站內通知 · 同步模擬 LINE／Email")}</summary>
         {s.inbox.map((m: any) => (
           <p key={m.id}>
-            {m.body} · {m.sent ? "已投遞" : "傳送中"}
+            {tr(m.body)} · {m.sent ? tr("已投遞") : tr("傳送中")}
           </p>
         ))}
       </details>
@@ -264,29 +289,31 @@ export function Member({ s, form, run, code }: any) {
   );
 }
 export function Round({ o, s, form }: any) {
+  const { tr, lang, sample } = useLanguage();
+
   const [hint, H] = useState("");
   if (s.role === "admin") return null;
   if (["new", "expired", "declined"].includes(o.status) && o.owner === s.name)
     return (
       <details>
-        <summary>調整日期</summary>
+        <summary>{tr("調整日期")}</summary>
         <form onSubmit={form("reschedule", "我的預約", { id: o.id })}>
           <input type="date" required name="day" />
-          <button>申請新日期</button>
+          <button>{tr("申請新日期")}</button>
         </form>
       </details>
     );
   if (o.status !== "paid") return null;
   const invite = [
-    o.course,
+    sample(o.course),
     o.day,
     o.tee,
-    o.holes + " 洞",
-    "開球前 20 分鐘，會館大廳見。",
+    o.holes + " " + tr("洞"),
+    tr("開球前 20 分鐘，會館大廳見。"),
   ].join(" · ");
   return (
     <details>
-      <summary>球局邀請卡與對話</summary>
+      <summary>{tr("球局邀請卡與對話")}</summary>
       <div className="vip">
         {invite}
         <button
@@ -299,16 +326,16 @@ export function Round({ o, s, form }: any) {
             }
           }}
         >
-          複製邀請卡
+          {tr("複製邀請卡")}
         </button>
-        {hint}
+        {tr(hint)}
       </div>
       {s.chats
         .filter((x: any) => x.booking === o.id)
         .reverse()
         .map((x: any) => (
           <p key={x.id}>
-            {x.mine ? "我" : "同組球友"} · {x.body}
+            {x.mine ? tr("我") : tr("同組球友")} · {sample(x.body)}
           </p>
         ))}
       <form
@@ -317,21 +344,32 @@ export function Round({ o, s, form }: any) {
           e.currentTarget.reset();
         }}
       >
-        <input name="body" required placeholder="確認集合時間或穿著" />
-        <button>傳送訊息</button>
+        <input name="body" required placeholder={tr("確認集合時間或穿著")} />
+        <button>{tr("傳送訊息")}</button>
       </form>
     </details>
   );
 }
 export function Alternatives({ s, o, form, run }: any) {
+  const { tr, lang, sample } = useLanguage();
+
   const names = s.options.filter((x: any) => x.booking === o.id);
   if (s.role === "admin" && ["invited", "quoted"].includes(o.status))
     return (
       <details>
-        <summary>加邀候選 · {names.length}/2</summary>
+        <summary>
+          {tr("加邀候選 ·")} {names.length}/2
+        </summary>
         {names.map((x: any) => (
           <p key={x.candidate}>
-            {x.candidate} · {x.reply}
+            {x.candidate} ·{" "}
+            {tr(
+              x.reply === "yes"
+                ? "已接受"
+                : x.reply === "no"
+                  ? "婉拒"
+                  : "等待球友回覆",
+            )}
           </p>
         ))}
         {names.length < 2 && (
@@ -350,9 +388,9 @@ export function Alternatives({ s, o, form, run }: any) {
                   <option key={p.name}>{p.name}</option>
                 ))}
             </select>
-            陪打實收
+            {tr("陪打實收")}
             <input type="number" name="fee" required defaultValue={o.fee} />
-            <button>加邀球友</button>
+            <button>{tr("加邀球友")}</button>
           </form>
         )}
       </details>
@@ -360,15 +398,18 @@ export function Alternatives({ s, o, form, run }: any) {
   if (o.owner !== s.name) return null;
   return names.map((x: any) => (
     <div key={x.candidate}>
-      另一位球友 · {x.candidate} · 含服務費 NT${" "}
-      {x.fee + Math.round((x.fee * x.rate) / 100)}，場費上限 {x.extra}
+      {tr("另一位球友 ·")} {x.candidate} {tr("· 含服務費 NT$")}{" "}
+      {x.fee + Math.round((x.fee * x.rate) / 100)}
+      {tr("，場費上限")} {x.extra}
       <button onClick={() => run("choose", { id: o.id, player: x.candidate })}>
-        選擇 {x.candidate}
+        {tr("選擇")} {x.candidate}
       </button>
     </div>
   ));
 }
 export function Suggestions({ s, o }: any) {
+  const { tr, lang, sample } = useLanguage();
+
   const matches = s.players
     .filter(
       (p: any) =>
@@ -396,15 +437,20 @@ export function Suggestions({ s, o }: any) {
   return (
     <small>
       {matches.length
-        ? "推薦 " +
+        ? tr("推薦") +
+          " " +
           matches
             .slice(0, 3)
             .map(
               ({ p, tags }: any) =>
-                p.name + "（" + (tags.join("、") || "同區有空") + "）",
+                p.name +
+                "（" +
+                (tags.map(tr).join(lang === "en" ? ", " : "、") ||
+                  tr("同區有空")) +
+                "）",
             )
-            .join("、")
-        : "目前無人可約，請協調改期"}
+            .join(lang === "en" ? ", " : "、")
+        : tr("目前無人可約，請協調改期")}
     </small>
   );
 }

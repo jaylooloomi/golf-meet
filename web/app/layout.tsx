@@ -1,15 +1,12 @@
 import "./style.css";
+import Script from "next/script";
 export const metadata = {
   manifest: "/manifest.webmanifest",
-  description: "探索北台灣高爾夫球友，選擇日期、球場與節奏，專人安排同組下場。",
   icons: { icon: "/club192.png" },
   openGraph: {
-    title: "同組 Pairing Club",
-    description: "找個合拍的人，一起下場。",
     images: ["/hero.webp"],
   },
   metadataBase: new URL(process.env.NEXT_PUBLIC_URL || "http://localhost:8080"),
-  title: "同組 • Pairing Club｜高爾夫球友媒合",
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
@@ -28,7 +25,12 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           media="(min-width:751px)"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        <Script src="/server-words.js" strategy="beforeInteractive" />
+        <Script src="/club-words.js" strategy="beforeInteractive" />
+        <Script src="/translate.js" strategy="beforeInteractive" />
+        {children}
+      </body>
     </html>
   );
 }

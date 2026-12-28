@@ -1,4 +1,5 @@
 "use client";
+import { useLanguage } from "./locale";
 import { useRef, useState, useEffect } from "react";
 import { AudioLines, Pause, Play, X } from "lucide-react";
 const tracks = [
@@ -10,6 +11,8 @@ const tracks = [
   "球場自然聲",
 ];
 export default function Sound() {
+  const { tr, lang, sample } = useLanguage();
+
   const refs = useRef<HTMLAudioElement[]>([]);
   const [open, set] = useState(false),
     [index, I] = useState(1),
@@ -73,7 +76,7 @@ export default function Sound() {
         />
       ))}
       <button
-        aria-label="球場音樂"
+        aria-label={tr("球場音樂")}
         aria-expanded={open}
         onClick={() => set(!open)}
       >
@@ -87,15 +90,15 @@ export default function Sound() {
           }}
         >
           <div className="row">
-            <b>球場音樂</b>
-            <button aria-label="收合音樂" onClick={() => set(false)}>
+            <b>{tr("球場音樂")}</b>
+            <button aria-label={tr("收合音樂")} onClick={() => set(false)}>
               <X size={18} />
             </button>
           </div>
           {[1, 2, 0, 3, 4, 5].map((i) => (
             <button
               key={tracks[i]}
-              aria-label={tracks[i]}
+              aria-label={tr(tracks[i])}
               className={i === index ? "chosen" : ""}
               onClick={() => (playing && i === index ? pause() : start(i))}
             >
@@ -104,7 +107,7 @@ export default function Sound() {
               ) : (
                 <Play size={17} />
               )}{" "}
-              {tracks[i]} {i === 1 && <small>推薦</small>}
+              {tr(tracks[i])} {i === 1 && <small>{tr("推薦")}</small>}
             </button>
           ))}
           <label>
@@ -116,11 +119,11 @@ export default function Sound() {
                 if (playing) start(index, e.target.checked);
               }}
             />{" "}
-            疊加風聲與鳥鳴
+            {tr("疊加風聲與鳥鳴")}
           </label>
           <input
             type="range"
-            aria-label="音量"
+            aria-label={tr("音量")}
             min="0"
             max="1"
             step=".01"
@@ -133,7 +136,7 @@ export default function Sound() {
               );
             }}
           />
-          {error && "音樂載入失敗，請再試一次"}
+          {error && tr("音樂載入失敗，請再試一次")}
         </div>
       )}
     </div>

@@ -1,1 +1,36 @@
-<html lang="zh-Hant"><meta charset="utf-8"><title>同組</title><h1>目前離線</h1><a href="/">重新連線</a></html>
+<!doctype html>
+<html lang="zh-Hant">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pairing Club</title>
+  <style>
+    body {
+      background: #10372e;
+      color: #faf9f4;
+      font: 16px system-ui;
+      text-align: center;
+      margin: 25vh 6vw;
+    }
+    a {
+      color: #ffd595;
+    }
+  </style>
+  <main>
+    <small>PAIRING CLUB</small>
+    <h1>目前離線</h1>
+    <a href="/">重新連線</a>
+  </main>
+  <script>
+    let lang;
+    try {
+      lang = localStorage.getItem("clubLang");
+    } catch {}
+    if (lang === "en" || lang === "ja") {
+      document.documentElement.lang = lang;
+      document.querySelector("h1").textContent =
+        lang === "en" ? "You’re offline" : "オフラインです";
+      document.querySelector("a").textContent =
+        lang === "en" ? "Reconnect" : "再接続";
+    }
+  </script>
+</html>

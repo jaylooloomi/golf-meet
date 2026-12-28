@@ -709,6 +709,8 @@ a {
   transition-property: background-color, color, opacity;
 }
 .locale {
+  height: 40px;
+  line-height: 20px;
   font-size: 13px;
   width: 76px;
   flex-shrink: 0;

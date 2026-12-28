@@ -20,9 +20,13 @@ def geometry(page):
 
 
 with sync_playwright() as pw:
-    b = pw.chromium.launch(
-        executable_path=os.getenv("BROWSER_PATH", "/usr/bin/chromium"),
-        args=["--no-sandbox"],
+    b = (
+        pw.webkit.launch()
+        if os.getenv("BROWSER_ENGINE") == "webkit"
+        else pw.chromium.launch(
+            executable_path=os.getenv("BROWSER_PATH", "/usr/bin/chromium"),
+            args=["--no-sandbox"],
+        )
     )
     p = b.new_page(viewport={"width": 390, "height": 844})
     errors = []

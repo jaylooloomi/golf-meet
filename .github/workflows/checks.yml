@@ -36,6 +36,8 @@ jobs:
           docker compose exec -T api python - --sandbox < ops/seed_club.py
           docker compose exec -T api python - --sandbox < ops/seed_club.py | grep 'Already seeded'
           python tests/front_layout.py
+          BROWSER_ENGINE=webkit python tests/front_layout.py
+          python tests/offline_webkit.py
           python tests/locale_layout.py
           python tests/broker_flow.py
           python tests/player_flow.py

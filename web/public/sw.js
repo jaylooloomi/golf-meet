@@ -5,13 +5,14 @@ self.addEventListener("install", (e) =>
       .then((c) => c.addAll(["/hero.webp", "/offline.html"])),
   ),
 );
+self.addEventListener("activate", (event) =>
+  event.waitUntil(self.clients.claim()),
+);
 self.addEventListener("fetch", (e) => {
-  if (e.request.mode === "navigate")
-    e.respondWith(
-      fetch(e.request).catch(() =>
-        caches.open("club-v3").then((c) => c.match("/offline.html")),
-      ),
-    );
+  if (e.request.mode !== "navigate") return;
+  const offline = () =>
+    caches.open("club-v3").then((c) => c.match("/offline.html"));
+  e.respondWith(fetch(e.request).catch(offline));
 });
 self.addEventListener("message", (e) => {
   const lang = e.data?.clubLang;

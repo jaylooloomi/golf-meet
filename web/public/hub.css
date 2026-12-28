@@ -307,6 +307,10 @@ blockquote {
     margin-bottom: 14px;
     padding-bottom: 6px;
   }
+  nav .tools {
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
   nav a {
     padding: 9px 14px;
   }

@@ -24,6 +24,8 @@ with sync_playwright() as p:
         page.fill("[name=password]", "ClubDemo88")
         page.locator('form[data-act="/login"] button').click()
         page.locator('[data-act="/logout"]').wait_for()
+        if width <= 800:
+            assert page.locator("nav").bounding_box()["height"] < 90, route
         if os.getenv("SCREEN") and route in ("admin", "studio"):
             page.screenshot(path="/workspace/" + route + str(width) + ".png")
         links = page.locator('nav a[href^="#"]').evaluate_all("xs=>xs.map(e=>e.hash)")

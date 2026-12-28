@@ -7,7 +7,7 @@ import subprocess
 import uuid, sys, requests, concurrent.futures
 from playwright.sync_api import sync_playwright
 
-url = "http://127.0.0.1:8080"
+url = os.environ.get("BASE_URL", "http://127.0.0.1:8080")
 
 
 def act(c, a, ok=True, **d):

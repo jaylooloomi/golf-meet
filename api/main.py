@@ -1,3 +1,5 @@
+import gate, portal, os
+from pathlib import Path
 import club
 from fastapi import FastAPI, Request, Response, HTTPException
 from psycopg import connect, errors
@@ -25,7 +27,7 @@ def user(c, n, p, role):
     s = secrets.token_hex(16)
     check(
         c.execute(
-            "insert into members values(%s,%s,%s,%s) on conflict do nothing returning name",
+            "insert into members(name,salt,hash,role) values(%s,%s,%s,%s) on conflict do nothing returning name",
             (n, s, digest(p, s), role),
         ).fetchone(),
         "帳號已使用",
@@ -34,6 +36,10 @@ def user(c, n, p, role):
 
 @app.on_event("startup")
 def init():
+    if os.getenv("LIVE_MODE"):
+        raise RuntimeError(
+            "Sandbox seed accounts disabled for live deployment. Provision a reviewed production environment first."
+        )
     with db() as c:
         c.execute(
             """create table if not exists members(name text primary key,salt text,hash text,role text);
@@ -68,6 +74,7 @@ def init():
                 )
 
         club.migrate(c, user)
+        c.execute(Path("v3.sql").read_text())
 
 
 def identity(c, r):
@@ -75,7 +82,7 @@ def identity(c, r):
         "update orders set status='expired' where status='hold' and deadline<=now()"
     )
     return c.execute(
-        "select name,role from members join sessions on member=name where token=%s and expires>now()",
+        "select name,role from members join sessions on member=name where token=%s and expires>now() and not disabled",
         (r.cookies.get("sid"),),
     ).fetchone() or dict(name="", role="")
 
@@ -95,7 +102,7 @@ def state(request: Request, response: Response):
                 (admin, n, n),
             ).fetchall(),
             busy=c.execute(
-                "select player,day from orders where status in ('paid','hold','done','settled','issue') and day>=current_date and player in(select name from players where visible and approved)"
+                "select player,day,tee,holes from orders where status in ('paid','hold','done','settled','issue') and day>=current_date and player in(select name from players where visible and approved)"
             ).fetchall(),
             reviews=c.execute("select * from reviews order by booking desc").fetchall(),
             blocked=[
@@ -103,13 +110,13 @@ def state(request: Request, response: Response):
                 for b in c.execute("select target from blocks where actor=%s", (n,))
             ],
             players=c.execute(
-                "select * from players where (approved and visible) or %s or name=%s order by pic,name",
+                "select * from players where name not in (select name from members where disabled) and (approved and visible) or %s or name=%s order by pic,name",
                 (admin, n),
             ).fetchall(),
             off=c.execute("select * from offdays where day>=current_date").fetchall(),
             orders=c.execute(
-                "select id,rate,broker,created,area,day,course,tee,holes,preference,player,status,fee,extra,deadline,paid,reason,customer_done,player_done,case when %s or owner=%s then owner else null end as owner from orders where %s or owner=%s or player=%s order by id desc",
-                (admin, n, admin, n, n),
+                "select id,rate,broker,assigned,arrival,departure,proposal,newtee,proposer,created,area,day,course,tee,holes,preference,player,status,fee,extra,deadline,paid,reason,customer_done,player_done,case when %s or owner=%s then owner else null end as owner from orders where %s or owner=%s or player=%s or (assigned=%s and %s) order by (select case tier when 'Black' then 2 when 'Gold' then 1 else 0 end from members where name=owner) desc,id desc",
+                (admin, n, admin, n, n, n, me["role"] == "broker"),
             ).fetchall(),
             events=(
                 c.execute("select * from events order by id desc limit 50").fetchall()
@@ -146,16 +153,33 @@ def update(action: str, d: dict, request: Request, response: Response):
         )
         return t
 
+    check(not d.get("website"), "拒絕自動填寫")
+    club.throttle("writes:" + request.cookies.get("sid", "anon")[:64], 300)
     with db() as c:
         m = identity(c, request)
         n, role = m["name"], m["role"]
         admin = role == "admin"
+        if action == "register":
+            check(
+                val("name") not in ("desk", "guest")
+                and not val("name").startswith("Demo-"),
+                "保留帳號",
+            )
+        if action == "logout" and n:
+            gate.log(c, n, "logout")
         if action == "social":
+            check(not os.getenv("LIVE_MODE"), "模擬登入已關閉")
             provider = val("provider")
             check(provider in ("LINE", "Google"))
             n = "Demo-" + provider
             if not c.execute("select 1 from members where name=%s", (n,)).fetchone():
                 user(c, n, secrets.token_urlsafe(32), "member")
+            check(
+                c.execute(
+                    "select 1 from members where name=%s and not disabled", (n,)
+                ).fetchone()
+            )
+            gate.log(c, n, action)
             token = secrets.token_urlsafe(40)
             c.execute(
                 "insert into sessions values(%s,%s,now()+interval '1 hour')", (token, n)
@@ -174,16 +198,38 @@ def update(action: str, d: dict, request: Request, response: Response):
             check(len(n) <= 28 and len(p) >= 8, "帳號最多 28 字，密碼至少 8 字")
             club.throttle("login:" + n, 120)
             if action == "register":
+                check(not n.startswith("Demo-"), "保留名稱")
                 user(c, n, p, "member")
+                if d.get("referral"):
+                    inviter = gate.required(
+                        c,
+                        "select name from members where code=%s and not disabled",
+                        (val("referral"),),
+                    )["name"]
+                    c.execute(
+                        "update members set referred=%s where name=%s", (inviter, n)
+                    )
             u = c.execute("select * from members where name=%s", (n,)).fetchone()
             check(
                 u and secrets.compare_digest(u["hash"], digest(p, u["salt"])),
                 "帳號或密碼錯誤",
             )
-            if u["mfa"]:
+            check(not u["disabled"], "帳號暫停使用")
+            if u["totp"]:
+                club.throttle("totp:" + n, 8)
+                if not d.get("code"):
+                    return {"code": "請輸入驗證器動態碼"}
+                gate.totp(u["totp"], val("code"), n)
+            elif u["mfa"]:
                 if not d.get("code"):
                     return {"code": club.otp(n, "login")}
                 club.verify(n, "login", val("code"))
+            check(
+                c.execute(
+                    "select 1 from members where name=%s and not disabled", (n,)
+                ).fetchone()
+            )
+            gate.log(c, n, action)
             token = secrets.token_urlsafe(40)
             c.execute(
                 "insert into sessions values(%s,%s,now()+interval '8 hours')",
@@ -192,9 +238,26 @@ def update(action: str, d: dict, request: Request, response: Response):
             response.set_cookie("sid", token, httponly=True, samesite="strict")
             return True
         check(n, "請先登入")
+        if role == "admin" and action in ("pay", "book"):
+            check(False, "請使用客戶帳號")
         a = action
+        if a == "apply":
+            check(not n.startswith("Demo-"))
+        if a == "tier":
+            check(not os.getenv("LIVE_MODE"))
+        if a == "invite" or a == "alternative":
+            check(admin or role == "broker")
+            if role == "broker":
+                check(
+                    c.execute(
+                        "select 1 from orders where id=%s and assigned=%s",
+                        (num("id", 1, 99999999), n),
+                    ).fetchone()
+                )
+                admin = True
         result = club.action(c, n, role, a, d, val, num)
         if result is not None:
+            gate.log(c, n, a, d.get("id", ""))
             return result
         if a == "block":
             target = val("target")
@@ -226,6 +289,14 @@ def update(action: str, d: dict, request: Request, response: Response):
             )
         elif a == "approve":
             check(admin)
+            # A pending or rejected document can never be ignored.
+            check(
+                not c.execute(
+                    "select 1 from assets where owner=%s and kind in ('identity','experience') and status<>'approved' and expires>now()",
+                    (val("player"),),
+                ).fetchone(),
+                "請先完成證明審核",
+            )
             check(
                 c.execute(
                     "update players set approved=true where name=%s and not approved returning name",
@@ -294,19 +365,44 @@ def update(action: str, d: dict, request: Request, response: Response):
                 check(
                     p != o["owner"]
                     and c.execute(
-                        "select 1 from players where name=%s and approved and visible and area=%s for update",
-                        (p, o["area"]),
+                        "select 1 from players where name=%s and approved and visible and (area=%s or position(%s in travel)>0) for update",
+                        (p, o["area"], o["area"]),
                     ).fetchone(),
                     "球友或地區不符",
                 )
+                gate.available(c, p, o["day"], o["tee"], o["holes"])
                 check(
-                    not c.execute(
-                        "select 1 from offdays where player=%s and day=%s union all select 1 from orders where player=%s and day=%s and status in ('hold','paid','done','settled','issue')",
-                        (p, o["day"], p, o["day"]),
-                    ).fetchone(),
-                    "球友當日無法預約",
+                    c.execute(
+                        "select 1 from members where name=%s and not disabled", (p,)
+                    ).fetchone()
                 )
 
+            if role == "broker" and a in ("invite", "alternative"):
+                check(o["assigned"] == n)
+            if a in ("quoted", "declined", "reply"):
+                decision = (
+                    val("reply") if a == "reply" else ("yes" if a == "quoted" else "no")
+                )
+                c.execute(
+                    "update quotes set outcome=%s where id=(select max(id) from quotes where booking=%s and player=%s)",
+                    (decision, i, n),
+                )
+            if a in ("invite", "alternative"):
+                c.execute(
+                    "insert into quotes(booking,player,fee,rate,extra,agent) values(%s,%s,%s,%s,%s,%s)",
+                    (
+                        i,
+                        val("player"),
+                        num("fee", 100, 100000),
+                        (
+                            o["rate"]
+                            if a == "alternative"
+                            else int(num("rate", 0, 50) if "rate" in d else 20)
+                        ),
+                        o["extra"] if a == "alternative" else num("extra", 0, 100000),
+                        n,
+                    ),
+                )
             if a == "alternative":
                 check(
                     admin
@@ -459,3 +555,4 @@ def update(action: str, d: dict, request: Request, response: Response):
 
 
 club.routes(app, db, identity)
+portal.routes(app, db, identity, digest)

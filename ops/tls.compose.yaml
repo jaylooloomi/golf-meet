@@ -1,0 +1,13 @@
+services:
+  tls:
+    image: caddy:2-alpine
+    depends_on: [gateway]
+    environment:
+      CLUB_DOMAIN: ${CLUB_DOMAIN:-localhost}
+      NO_PROXY: gateway,localhost
+    volumes:
+      - ./ops/https.Caddyfile:/etc/caddy/Caddyfile:ro
+      - localcerts:/data
+    ports: ["127.0.0.1:8443:443"]
+volumes:
+  localcerts:

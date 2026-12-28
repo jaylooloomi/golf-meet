@@ -1,8 +1,10 @@
+import os
+
 """Read-only, local, bounded burst test. Do not point this at production."""
 
 import concurrent.futures, time, statistics, requests
 
-url = "http://127.0.0.1:8080/api/state"
+url = os.environ.get("BASE_URL", "http://127.0.0.1:8080") + "/api/state"
 
 
 def fetch(_):

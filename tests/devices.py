@@ -19,7 +19,7 @@ with sync_playwright() as p:
         t.set_default_timeout(12000)
         errors = []
         t.on("pageerror", lambda e: errors.append(str(e)))
-        t.goto("http://127.0.0.1:8080/")
+        t.goto(os.environ.get("BASE_URL", "http://127.0.0.1:8080"))
         t.locator("article").first.wait_for()
         assert t.evaluate("document.documentElement.scrollWidth<=innerWidth")
         t.get_by_label("搜尋球友").fill("Mia")

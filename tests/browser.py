@@ -13,7 +13,7 @@ with sync_playwright() as p:
     def login(n):
         t = b.new_page()
         t.set_default_timeout(8000)
-        t.goto("http://127.0.0.1:8080")
+        t.goto(os.environ.get("BASE_URL", "http://127.0.0.1:8080"))
         t.locator("article").first.wait_for()
         t.locator(".login").click()
         t.fill("[name=name]", n)

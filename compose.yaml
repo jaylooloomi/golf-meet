@@ -10,7 +10,7 @@ services:
       retries: 30
   api:
     build: api
-    image: pairing-api:local
+    image: pairing-v3-api:local
     restart: unless-stopped
     environment: &pg
       PGPASSWORD: ${DB_PASSWORD:-sandbox}
@@ -35,7 +35,7 @@ services:
     image: redis:7-alpine
     restart: unless-stopped
   worker:
-    image: pairing-api:local
+    image: pairing-v3-api:local
     pull_policy: never
     restart: unless-stopped
     environment: *pg

@@ -1,0 +1,5 @@
+{$CLUB_DOMAIN} {
+  tls internal
+  header Strict-Transport-Security "max-age=86400"
+  reverse_proxy gateway:8080
+}

@@ -6,8 +6,10 @@
     Permissions-Policy "camera=(), microphone=(), geolocation=()"
   }
   request_body {
-    max_size 3MB
+    max_size 24MB
   }
+  @portal path /admin /club /studio /legal /club-en /club-ja
+  rewrite @portal /hub.html
   reverse_proxy /live api:8000
   reverse_proxy /api/* api:8000
   reverse_proxy web:3000

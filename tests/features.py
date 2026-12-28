@@ -1,7 +1,8 @@
+import os
 import requests, uuid, base64, time
 from datetime import date, timedelta
 
-url = "http://127.0.0.1:8080"
+url = os.environ.get("BASE_URL", "http://127.0.0.1:8080")
 
 
 def action(c, a, ok=True, **d):

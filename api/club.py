@@ -103,7 +103,7 @@ def state(c, n, admin):
         ),
         chats=(
             c.execute(
-                "select m.id,m.booking,m.body,m.created,m.author=%s as mine from chats m join orders o on o.id=m.booking where %s in(o.owner,o.player) and o.status in ('paid','done') order by m.id desc limit 150",
+                "select m.id,m.booking,m.body,m.created,m.seen,m.author=%s as mine from chats m join orders o on o.id=m.booking where %s in(o.owner,o.player) and o.status in ('paid','done') order by m.id desc limit 150",
                 (n, n),
             ).fetchall()
             if n

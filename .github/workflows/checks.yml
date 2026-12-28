@@ -22,6 +22,11 @@ jobs:
       - run: |
           export BROWSER_PATH="$(which google-chrome)"
           python tests/features.py
+          python tests/v3.py
+          python tests/security.py
+          python tests/hub.py
+          python tests/pwa.py
+          sh tests/clock.sh
           python tests/dashboard.py
           python tests/integrations.py
           python tests/devices.py

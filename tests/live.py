@@ -3,7 +3,7 @@ from playwright.sync_api import sync_playwright
 from datetime import date, timedelta
 import requests, subprocess, time
 
-url = "http://127.0.0.1:8080"
+url = os.environ.get("BASE_URL", "http://127.0.0.1:8080")
 
 
 def call(c, a, **d):

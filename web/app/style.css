@@ -989,3 +989,72 @@ dialog[open] {
 dialog[open].compactPanel {
   height: min(425px, 88dvh);
 }
+
+/* Keep every play style visible, even on narrow screens. */
+@media (max-width: 900px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: 0.7fr 1.35fr 1fr 1fr 1fr;
+    overflow: visible;
+    gap: 8px;
+    padding-bottom: 2px;
+  }
+  .tabs button {
+    min-height: 44px;
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 750px) {
+  .tabs {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .tabs button {
+    grid-column: span 2;
+    font-size: clamp(12px, 3.4vw, 14px);
+  }
+  .tabs button:nth-child(2) {
+    grid-column: span 4;
+  }
+}
+.partnerState {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 24px 8px;
+  border-radius: 18px;
+  background: #81948012;
+  border: 1px solid #859b8e55;
+}
+.partnerState p {
+  flex: 0 0 100%;
+  margin: 0 0 6px;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.partnerState button,
+.dateFilter {
+  border-radius: 30px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 14px;
+  justify-content: center;
+}
+.partnerState button {
+  width: min(148px, 46%);
+}
+.resetFilters,
+.dateFilter {
+  border: 1px solid #9faea5;
+}
+.dateFilter {
+  width: min(264px, 100%);
+  margin: -8px 0 20px;
+  gap: 8px;
+}
+.dateFilter[aria-pressed="true"] {
+  background: #81948022;
+  border-color: currentColor;
+}

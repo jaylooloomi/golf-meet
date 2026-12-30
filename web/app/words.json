@@ -71,10 +71,22 @@
   "· 球齡": ["·", "· ゴルフ歴"],
   "年 ·": ["yrs ·", "年 ·"],
   "收藏": ["Favorite", "お気に入り"],
-  "目前沒有符合的球友，請調整篩選或請專人配對。": [
-    "No matches yet. Try other filters or ask us to find a partner.",
-    "該当する方がいません。条件を変更するか、スタッフにご相談ください。"
+  "排除當日休假": ["Hide days off", "休みを除く"],
+  "正在載入球友名單…": ["Loading partners…", "ゴルフ仲間を読み込み中…"],
+  "球友名單載入失敗": [
+    "Unable to load partners.",
+    "一覧を取得できません。"
   ],
+  "重新載入": ["Retry", "再読み込み"],
+  "沒有符合條件的球友": [
+    "No partners match your filters.",
+    "条件に合うゴルフ仲間がいません。"
+  ],
+  "目前沒有可預約的球友": [
+    "No partners are available right now.",
+    "現在、予約できる方がいません。"
+  ],
+  "清除篩選": ["Clear filters", "絞り込み解除"],
   "陪打工作台": ["Partner desk", "パートナー専用"],
   "仲介後台": ["Staff desk", "運営管理"],
   "服務條款與隱私": ["Terms & privacy", "利用規約とプライバシー"],

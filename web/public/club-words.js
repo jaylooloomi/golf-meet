@@ -1,5 +1,9 @@
 // Source text maps to [English, Japanese]. Keep values sent to the API unchanged.
 window.clubWords = {
+  預約有新進度: ["Booking updates", "予約に更新があります"],
+  暫時無法同步: ["Sync unavailable", "同期できません"],
+  更新列表: ["Refresh", "一覧を更新"],
+  "更新將捨棄未送出的內容，繼續嗎？": ["Refresh and discard unsent changes?", "未送信の内容を破棄して更新しますか？"],
   我的會所: ["My club", "マイクラブ"],
   球局與訊息: ["Rounds & chat", "予約・メッセージ"],
   探索球友: ["Explore", "ゴルファー"],

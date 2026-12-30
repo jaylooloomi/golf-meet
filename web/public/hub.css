@@ -527,3 +527,39 @@ nav a {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+.taskLink {
+  color: #14523e;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#orderUpdate:not([hidden]) {
+  position: fixed;
+  z-index: 6;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(360px, 94vw);
+  padding: 8px 8px 8px 16px;
+  border-radius: 16px;
+  color: white;
+  background: #103d32;
+  box-shadow: 0 8px 28px #0b332b35;
+  font-size: 14px;
+}
+#orderUpdate button {
+  width: 106px;
+  background: #ffbd87;
+  color: #123e32;
+  font-weight: 700;
+}
+body:has(#orderUpdate:not([hidden])) {
+  padding-bottom: 80px;
+}
+#orderUpdate:not([hidden]) + output {
+  bottom: calc(86px + env(safe-area-inset-bottom));
+}

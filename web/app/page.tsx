@@ -36,6 +36,7 @@ function Homepage() {
     [err, E] = useState(""),
     [area, A] = useState("新北"),
     [day, D] = useState(""),
+    [filterDay, setFilterDay] = useState(true),
     [holes, H] = useState("18"),
     [style, F] = useState("全部"),
     [who, W] = useState<any>(null),
@@ -52,15 +53,32 @@ function Homepage() {
   const touch = useRef(0);
   const [site, setSite] = useState<any>({});
   const admin = s.role === "admin";
+  const [directory, setDirectory] = useState<"loading" | "ready" | "failed">(
+    "loading",
+  );
+  const stateRequest = useRef(0);
   const load = async () => {
-    let r = await fetch("/api/state", { cache: "no-store" });
-    if (!r.ok) throw Error("連線失敗");
-    const data = await r.json();
-    S(data);
-    if (data.name) V(data.favorites);
+    const request = ++stateRequest.current;
+    try {
+      const r = await fetch("/api/state", {
+        cache: "no-store",
+        signal: AbortSignal.timeout(12000),
+      });
+      if (!r.ok) throw Error("連線失敗");
+      const data = await r.json();
+      if (request !== stateRequest.current) return;
+      if (!Array.isArray(data.players) || !Array.isArray(data.off))
+        throw Error("連線失敗");
+      S(data);
+      setDirectory("ready");
+      if (data.name) V(data.favorites);
+    } catch (error) {
+      if (request === stateRequest.current) setDirectory("failed");
+      throw error;
+    }
   };
   useEffect(() => {
-    load().catch(() => E("連線失敗，請重新整理"));
+    load().catch(() => {});
     let t = setInterval(() => load().catch(() => {}), 15000);
     return () => clearInterval(t);
   }, []);
@@ -164,7 +182,10 @@ function Homepage() {
       required
       min={new Date(Date.now() + 32 * 3600000).toISOString().slice(0, 10)}
       value={day}
-      onChange={(e) => D(e.target.value)}
+      onChange={(e) => {
+        D(e.target.value);
+        setFilterDay(true);
+      }}
     />
   );
   const count = (
@@ -195,6 +216,16 @@ function Homepage() {
       <button onClick={() => auth("成為陪打球友")}>{tr("成為陪打球友")}</button>
     </>
   );
+  const hasFilters = Boolean(
+    q || region || years || style !== "全部" || (day && filterDay),
+  );
+  function resetFilters() {
+    Q("");
+    R("");
+    Y(0);
+    F("全部");
+    setFilterDay(false);
+  }
   const players = s.players.filter(
     (p: any) =>
       p.approved &&
@@ -212,8 +243,10 @@ function Homepage() {
       ]
         .join(" ")
         .toLowerCase()
-        .includes(q.toLowerCase()) &&
-      (!day || !s.off.some((x: any) => x.player === p.name && x.day === day)) &&
+        .includes(q.trim().toLowerCase()) &&
+      (!filterDay ||
+        !day ||
+        !s.off.some((x: any) => x.player === p.name && x.day === day)) &&
       (!region || region === p.area) &&
       (style === "全部" ||
         (style === "我的收藏" ? fav.includes(p.name) : p.bio.includes(style))),
@@ -345,6 +378,7 @@ function Homepage() {
               {styles.map((x) => (
                 <button
                   key={x}
+                  aria-pressed={style === x}
                   className={style === x ? "active" : ""}
                   onClick={() => F(x)}
                 >
@@ -380,6 +414,36 @@ function Homepage() {
                 {tr("深淺色")}
               </button>
             </div>
+            {day && (
+              <button
+                className="dateFilter"
+                aria-pressed={filterDay}
+                onClick={() => setFilterDay(!filterDay)}
+              >
+                <CalendarDays size={16} />
+                {tr("排除當日休假")} · {day}
+                {filterDay && <Check size={16} />}
+              </button>
+            )}
+            {directory === "loading" && (
+              <div className="partnerState" role="status">
+                {tr("正在載入球友名單…")}
+              </div>
+            )}
+            {directory === "failed" && (
+              <div className="partnerState" role="alert">
+                <p>{tr("球友名單載入失敗")}</p>
+                <button
+                  className="solid"
+                  onClick={() => {
+                    setDirectory("loading");
+                    load().catch(() => {});
+                  }}
+                >
+                  {tr("重新載入")}
+                </button>
+              </div>
+            )}
             <div className="grid">
               {players.map((p: any) => (
                 <article key={p.name}>
@@ -434,8 +498,22 @@ function Homepage() {
                 </article>
               ))}
             </div>
-            {!players.length && (
-              <p>{tr("目前沒有符合的球友，請調整篩選或請專人配對。")}</p>
+            {directory === "ready" && !players.length && (
+              <div className="partnerState">
+                <p role="status">
+                  {tr(
+                    hasFilters ? "沒有符合條件的球友" : "目前沒有可預約的球友",
+                  )}
+                </p>
+                {hasFilters && (
+                  <button className="resetFilters" onClick={resetFilters}>
+                    {tr("清除篩選")}
+                  </button>
+                )}
+                <button className="solid" onClick={() => book()}>
+                  {tr("請專人配對")}
+                </button>
+              </div>
             )}
           </section>
           <footer>

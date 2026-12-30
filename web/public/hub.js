@@ -86,8 +86,8 @@ const tag = (v) => `<span class="tag">${esc(v)}</span>`;
 const card = (title, x) => `<section><h3>${esc(title)}</h3>${x}</section>`;
 const metric = (label, x) =>
   `<article>${esc(label)}<b class="metric">${esc(x)}</b></article>`;
-const fold = (title, x, heading = esc(title)) =>
-  `<details><summary><span class="fit"><span>${heading}</span></span></summary>${x}</details>`;
+const fold = (title, x, heading = esc(title), orderId) =>
+  `<details${orderId ? ` data-order="${orderId}"` : ""}><summary><span class="fit"><span>${heading}</span></span></summary>${x}</details>`;
 const hidden = (key, val) =>
   `<input type="hidden" name="${key}" value="${esc(val)}">`;
 const field = (key, label, type = "text", value = "", req = true) =>
@@ -245,8 +245,14 @@ picker.addEventListener("click", (e) => {
 });
 localize();
 
+let revision = 0;
+const updates = $("#orderUpdate");
 async function refresh() {
-  [s, h] = await Promise.all([api("state"), api("v3/portal")]);
+  const request = ++revision;
+  const data = await Promise.all([api("state"), api("v3/portal")]);
+  if (revision !== request) return;
+  [s, h] = data;
+  updates.hidden = true;
   me = s.name;
   admin = s.role === "admin";
   staff = ["admin", "broker", "support"].includes(s.role);
@@ -311,7 +317,15 @@ async function refresh() {
             : views[tab]();
   localize();
   $("nav .sel")?.scrollIntoView({ block: "nearest", inline: "nearest" });
-  if (location.hash.includes(":"))
+  if (tab === "orders" && location.hash.startsWith("#orders:")) {
+    const id = Number(location.hash.split(":")[1]);
+    const row = document.querySelector(`details[data-order="${id}"]`);
+    if (row) {
+      row.open = true;
+      row.querySelector("summary").focus({ preventScroll: true });
+      row.querySelector("summary").scrollIntoView({ block: "start" });
+    }
+  } else if (location.hash.includes(":"))
     document
       .getElementById("post" + Number(location.hash.split(":")[1]))
       ?.scrollIntoView();
@@ -639,10 +653,10 @@ function rounds() {
     ),
   );
 }
-function messages(id) {
+function messages(id, state = s, portal = h) {
   return [
-    ...s.chats.filter((m) => m.booking === id),
-    ...h.assets
+    ...state.chats.filter((m) => m.booking === id),
+    ...portal.assets
       .filter((m) => m.booking === id)
       .map((m) => ({ ...m, mine: m.owner === me })),
   ]
@@ -767,9 +781,10 @@ function cases() {
     ),
   );
 }
+const needsMatch = (x) => ["new", "declined", "expired"].includes(x.status);
 function overview() {
   return (
-    `<div class="grid metrics">${metric("待媒合", s.orders.filter((x) => ["new", "declined", "expired"].includes(x.status)).length)}${metric("會員總數", h.people.length)}${metric("未回覆工單", h.cases.filter((x) => !x.answer).length)}${metric(
+    `<div class="grid metrics">${metric("待媒合", s.orders.filter(needsMatch).length)}${metric("會員總數", h.people.length)}${metric("未回覆工單", h.cases.filter((x) => !x.answer).length)}${metric(
       "平台收入",
       s.orders
         .filter((x) => x.status === "settled")
@@ -780,10 +795,10 @@ function overview() {
       "優先列出 Black、Gold，再依訂單編號。請在「派單與報價」指派承辦人或發送邀請。" +
         list(
           s.orders
-            .filter((x) => ["new", "issue", "expired"].includes(x.status))
+            .filter((x) => needsMatch(x) || x.status === "issue")
             .slice(0, 10),
           (x) =>
-            `<p>#${x.id} · ${esc(x.course)} ${tag(status[x.status])} ${tag(x.assigned || "未分派")}</p>`,
+            `<p><a class="taskLink" href="#orders:${x.id}">#${x.id} · ${esc(x.course)} ↗</a> ${tag(status[x.status])} ${tag(x.assigned || "未分派")}</p>`,
         ),
     ) +
     card(
@@ -830,7 +845,7 @@ function orders() {
                 { id: x.id },
               )
             : "") +
-          (["new", "expired", "declined"].includes(x.status)
+          (needsMatch(x)
             ? form(
                 "/invite",
                 "送出邀請",
@@ -857,6 +872,8 @@ function orders() {
             (q) =>
               `<p>${identity(q.agent)} → ${identity(q.player)}　NT$ ${q.fee} · ${q.rate}% · 上限 ${q.extra}</p>`,
           ),
+        undefined,
+        x.id,
       ),
   );
 }
@@ -1189,15 +1206,80 @@ window.addEventListener("hashchange", () =>
   refresh().catch((e) => notice(e.message)),
 );
 refresh().catch((e) => notice(e.message));
-setInterval(async () => {
-  if (tab === "rounds" && !active && !document.hidden) {
-    try {
-      [s, h] = await Promise.all([api("state"), api("v3/portal")]);
-      if (!s.name) return location.reload();
+// Keep the rendered order snapshot intact until the user accepts an update.
+// A response started before navigation or a submission must never replace it.
+let polling = false;
+function updatePrompt(offline) {
+  updates.children[0].hidden = offline;
+  updates.children[1].hidden = !offline;
+  updates.hidden = false;
+}
+async function pollOrders() {
+  if (
+    polling ||
+    active ||
+    document.hidden ||
+    !["rounds", "orders", "overview"].includes(tab)
+  )
+    return;
+  const current = revision;
+  polling = true;
+  try {
+    const [state, portal] = await Promise.all([
+      api("state"),
+      tab === "rounds" ? api("v3/portal") : null,
+    ]);
+    if (current !== revision || active) return;
+    if (state.name !== me || state.role !== s.role) return location.reload();
+    if (JSON.stringify(state.orders) !== JSON.stringify(s.orders))
+      updatePrompt(false);
+    else updates.hidden = true;
+    if (portal) {
       document.querySelectorAll(".messages").forEach((x) => {
-        x.innerHTML = messages(+x.dataset.id);
+        x.innerHTML = messages(+x.dataset.id, state, portal);
         translateTree(x);
       });
-    } catch {}
+    }
+  } catch {
+    // Leave a manual retry available during a network interruption.
+    if (current === revision && !active) updatePrompt(true);
+  } finally {
+    polling = false;
   }
-}, 5000);
+}
+function hasDraft() {
+  return Array.from(document.querySelectorAll("#content form")).some((form) =>
+    Array.from(form.elements).some((el) => {
+      if (el instanceof HTMLSelectElement)
+        return (
+          el.selectedIndex !==
+          Math.max(
+            0,
+            Array.from(el.options).findIndex((o) => o.defaultSelected),
+          )
+        );
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)
+        return el.type === "checkbox"
+          ? el.checked !== el.defaultChecked
+          : el.value !== el.defaultValue;
+      return false;
+    }),
+  );
+}
+updates.querySelector("button").onclick = async () => {
+  if (
+    active ||
+    (hasDraft() && !confirm(tr("更新將捨棄未送出的內容，繼續嗎？")))
+  )
+    return;
+  active = true;
+  try {
+    await refresh();
+  } catch (e) {
+    notice(e.message);
+  } finally {
+    active = false;
+  }
+};
+document.addEventListener("visibilitychange", pollOrders);
+setInterval(pollOrders, 5000);

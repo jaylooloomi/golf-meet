@@ -47,7 +47,6 @@ def init():
   create table if not exists players(name text primary key,pic int,area text,bio text,years int,approved boolean default false);
   create table if not exists offdays(player text,day date,primary key(player,day));
   create table if not exists orders(id serial primary key,owner text,area text,day date,course text,tee text,holes int,preference text,player text,status text,fee int,extra int,deadline timestamptz,paid int default 0,reason text default '',customer_done boolean default false,player_done boolean default false);
-  create unique index if not exists one_day on orders(player,day) where status in ('hold','paid','done','settled','issue');
   create table if not exists blocks(actor text,target text,primary key(actor,target));
   create table if not exists reviews(booking int primary key,player text,stars int,body text);
   create table if not exists events(id serial primary key,actor text,action text,ref text,created timestamptz default now());"""

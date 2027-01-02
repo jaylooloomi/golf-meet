@@ -45,6 +45,7 @@ jobs:
           python tests/refresh_orders.py
           python tests/player_flow.py
           python tests/staff_flow.py
+          sh tests/restart.sh
           sh tests/restore.sh
       - if: always()
         run: docker compose down
